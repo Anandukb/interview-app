@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
@@ -35,9 +35,12 @@ const AdminLogin = () => {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-bg overflow-hidden px-4 py-10">
-      {/* Decorative glows */}
-      <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-brand-2/25 blur-3xl" />
+      {/* Shared ambient treatment — same drifting orbs + grid as the public site. */}
+      <div className="ambient" aria-hidden>
+        <div className="ambient-grid" />
+        <div className="ambient-orb ambient-orb-a" />
+        <div className="ambient-orb ambient-orb-b" />
+      </div>
 
       {/* Theme toggle */}
       <div className="absolute top-4 right-4">
@@ -50,7 +53,7 @@ const AdminLogin = () => {
         transition={{ duration: 0.4, ease: 'easeOut' }}
         className="relative w-full max-w-md"
       >
-        <div className="bg-surface/90 backdrop-blur-xl border border-border rounded-2xl shadow-2xl p-8">
+        <div className="glass rounded-3xl shadow-xl p-8 edge-light">
           {/* Header */}
           <div className="flex flex-col items-center text-center mb-8">
             <Logo height={64} className="mb-4" />
@@ -112,7 +115,10 @@ const AdminLogin = () => {
           </form>
 
           <p className="mt-6 text-center text-xs text-fg-subtle">
-            Local mode: credentials are validated against your <code className="px-1.5 py-0.5 rounded bg-surface-3 text-brand">.env</code>
+            Looking to contribute?{' '}
+            <Link to="/contributor/login" className="font-semibold text-brand hover:underline">
+              Go to the Contributor Portal
+            </Link>
           </p>
         </div>
       </motion.div>
