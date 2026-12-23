@@ -1,228 +1,158 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Search, AlertCircle, BookOpen, X } from 'lucide-react';
+import { Check, ChevronDown, Search } from 'lucide-react';
 import { fetchQuestionsFor } from '../lib/publicQuestions';
+import { renderFormattedAnswer, renderInlineFormatting } from '../lib/markdown';
+import { setDone, useDone } from '../lib/progress';
+import { useAsync } from '../lib/useAsync';
+import { usePageTitle } from '../lib/usePageTitle';
+import { useTrackName } from '../lib/useTrackName';
+import { FORMATS } from '../lib/tracks';
+import { cn } from '../lib/cn';
 import { PageShell } from '../components/PageShell';
 import { PageNav } from '../components/PageNav';
+import { TrackHeader, ProgressSummary, LoadError, ListSkeleton } from '../components/TrackHeader';
+import { DifficultyLabel, QuestionNumber } from '../components/QuestionCard';
+import { DifficultyFilter, type DifficultyChoice } from '../components/ui/DifficultyFilter';
 import { SearchInput } from '../components/ui/Input';
-import { Badge } from '../components/ui/Badge';
+import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/PageHeader';
-import { fadeUp, stagger, collapse } from '../lib/motion';
-import { cn } from '../lib/cn';
 
-import { renderFormattedAnswer, renderInlineFormatting } from '../lib/markdown';
-
-const TRACK_LABELS: Record<string, string> = {
-  js: 'JavaScript', node: 'Node JS', react: 'React', 'react-native': 'React Native',
-  ts: 'TypeScript', html: 'HTML', css: 'CSS',
-};
-
-interface TheoryQuestion {
-  id: string;
-  question: string;
-  answer: string;
-}
+const FORMAT = FORMATS.find((f) => f.kind === 'theory')!;
 
 const TheoryQuestionsPage = () => {
-  const { platform } = useParams<{ platform: string }>();
-  const [openIds, setOpenIds] = useState<Set<string>>(new Set());
-  const [searchQuery, setSearchQuery] = useState('');
-  const [questions, setQuestions] = useState<TheoryQuestion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { platform = 'js' } = useParams<{ platform: string }>();
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+  const [search, setSearch] = useState('');
+  const [difficulty, setDifficulty] = useState<DifficultyChoice>('all');
+  const [hideLearned, setHideLearned] = useState(false);
+  const done = useDone();
+  const trackName = useTrackName(platform);
+  usePageTitle(`${trackName} theory`);
 
-  const trackTitle = TRACK_LABELS[platform ?? 'js'] ?? 'JavaScript';
+  const { data, loading, error } = useAsync(`${platform}|theory`, () => fetchQuestionsFor(platform, 'theory'));
+  const questions = useMemo(
+    () => (data ?? []).map((q, i) => ({ ...q, number: i + 1, text: q.questions || q.title })),
+    [data]
+  );
 
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    fetchQuestionsFor(platform ?? 'js', 'theory')
-      .then((rows) => {
-        if (!alive) return;
-        setQuestions(rows.map((q) => ({ id: q.id, question: q.questions || q.title, answer: q.answer })));
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!alive) return;
-        setError(err instanceof Error ? err.message : String(err));
-        setLoading(false);
-      });
-    return () => { alive = false; };
-  }, [platform]);
+  const term = search.trim().toLowerCase();
+  const visible = questions.filter(
+    (q) =>
+      (difficulty === 'all' || q.difficulty === difficulty) &&
+      (!hideLearned || !done.has(q.id) || openIds.has(q.id)) &&
+      (!term || q.text.toLowerCase().includes(term) || q.answer.toLowerCase().includes(term))
+  );
 
-  const toggle = (id: string) => {
+  const setOpen = (id: string, open: boolean) =>
     setOpenIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (open) next.add(id);
+      else next.delete(id);
       return next;
     });
+
+  const clearFilters = () => {
+    setSearch('');
+    setDifficulty('all');
+    setHideLearned(false);
   };
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return questions;
-    return questions.filter(
-      (x) => x.question.toLowerCase().includes(q) || x.answer.toLowerCase().includes(q)
-    );
-  }, [searchQuery, questions]);
-
   return (
-    <PageShell>
-      <PageNav backTo={`/${platform}`} backLabel="Formats" />
+    <PageShell nav={<PageNav crumbs={[{ label: trackName, to: `/${platform}` }, { label: FORMAT.name }]} />}>
+      <TrackHeader title={`${trackName} theory`} description={FORMAT.desc} />
 
-      <motion.header variants={stagger(0.06)} initial="hidden" animate="show" className="pb-7">
-        <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-2.5 mb-4">
-          <Badge tone="brand" dot>{trackTitle}</Badge>
-          {!loading && (
-            <Badge tone="neutral">
-              {questions.length} question{questions.length === 1 ? '' : 's'}
-            </Badge>
-          )}
-        </motion.div>
-
-        <motion.h1
-          variants={fadeUp}
-          className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.1]"
-        >
-          Theory <span className="gradient-text">questions</span>
-        </motion.h1>
-
-        <motion.p variants={fadeUp} className="mt-3 text-[15px] text-fg-muted max-w-xl">
-          Tap any question to reveal a worked answer. Search across both questions and answers.
-        </motion.p>
-
-        <motion.div variants={fadeUp} className="mt-6 max-w-md">
-          <SearchInput
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search questions and answers…"
-            icon={<Search size={16} />}
-            trailing={
-              searchQuery ? (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="grid h-6 w-6 place-items-center rounded-full text-fg-subtle hover:bg-surface-3 hover:text-fg transition-colors"
-                >
-                  <X size={13} />
-                </button>
-              ) : null
-            }
-          />
-        </motion.div>
-
-        {searchQuery && !loading && (
-          <p className="mt-3 text-xs text-fg-subtle">
-            {filtered.length} of {questions.length} match “{searchQuery}”
-          </p>
-        )}
-      </motion.header>
-
-      {error && (
-        <div className="mb-5 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-danger/8 border border-danger/25 text-danger text-sm">
-          <AlertCircle size={16} className="shrink-0" />
-          <span>Failed to load questions: {error}</span>
-        </div>
-      )}
-
-      {loading ? (
-        <div className="space-y-2.5">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <div key={i} className="skeleton h-16 rounded-2xl border border-border" />
-          ))}
-        </div>
-      ) : filtered.length === 0 ? (
+      {error ? (
+        <LoadError message={error} />
+      ) : loading ? (
+        <ListSkeleton />
+      ) : questions.length === 0 ? (
         <div className="rounded-2xl border border-border bg-surface">
-          <EmptyState
-            icon={<BookOpen size={22} />}
-            title={questions.length === 0 ? 'Nothing here yet' : 'No matches'}
-            description={
-              questions.length === 0
-                ? 'No theory questions have been published for this track yet.'
-                : `Nothing matches “${searchQuery}”. Try a shorter or different term.`
-            }
-          />
+          <EmptyState title="No questions yet" description={`No theory questions have been published for ${trackName}.`} />
         </div>
       ) : (
-        <motion.div variants={stagger(0.025)} initial="hidden" animate="show" className="space-y-2.5">
-          {filtered.map((q, idx) => {
-            const isOpen = openIds.has(q.id);
-            return (
-              <motion.div
-                key={q.id}
-                variants={fadeUp}
-                className={cn(
-                  'rounded-2xl border overflow-hidden bg-surface',
-                  'transition-[border-color,box-shadow] duration-300',
-                  isOpen
-                    ? 'border-brand/45 shadow-md shadow-brand/5'
-                    : 'border-border hover:border-border-strong'
-                )}
-              >
-                <button
-                  onClick={() => toggle(q.id)}
-                  aria-expanded={isOpen}
-                  className="group w-full flex items-start justify-between gap-4 px-4 sm:px-5 py-4 text-left"
-                >
-                  <span className="flex items-start gap-3.5 min-w-0">
-                    <span
-                      className={cn(
-                        'shrink-0 grid h-7 w-7 place-items-center rounded-lg text-[11px] font-bold tabular-nums',
-                        'transition-colors duration-300',
-                        isOpen
-                          ? 'bg-brand text-white'
-                          : 'bg-surface-3 text-fg-subtle group-hover:bg-brand/12 group-hover:text-brand'
-                      )}
-                    >
-                      {idx + 1}
-                    </span>
-                    <span
-                      className={cn(
-                        'font-semibold text-[15px] leading-snug pt-0.5 transition-colors',
-                        isOpen ? 'text-brand' : 'text-fg group-hover:text-brand'
-                      )}
-                    >
-                      {renderInlineFormatting(q.question)}
-                    </span>
-                  </span>
+        <>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="min-w-56 flex-1">
+              <SearchInput
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search questions and answers"
+                aria-label="Search questions and answers"
+                icon={<Search size={16} />}
+              />
+            </div>
+            <DifficultyFilter value={difficulty} onChange={setDifficulty} difficulties={questions.map((q) => q.difficulty)} />
+          </div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <ProgressSummary ids={questions.map((q) => q.id)} verb="learned" />
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-muted">
+              <input
+                type="checkbox"
+                checked={hideLearned}
+                onChange={(e) => setHideLearned(e.target.checked)}
+                className="h-4 w-4 accent-brand"
+              />
+              Hide learned
+            </label>
+          </div>
 
-                  <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      'shrink-0 grid h-7 w-7 place-items-center rounded-full transition-colors',
-                      isOpen ? 'text-brand bg-brand/10' : 'text-fg-subtle group-hover:bg-surface-3'
-                    )}
-                  >
-                    <ChevronDown size={16} />
-                  </motion.span>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      variants={collapse}
-                      initial="hidden"
-                      animate="show"
-                      exit="hidden"
-                      className="overflow-hidden"
-                    >
-                      <div className="px-4 sm:px-5 pb-5 pt-1">
-                        <div className="pl-0 sm:pl-[42px] border-t border-border pt-4">
-                          {renderFormattedAnswer(q.answer)}
-                        </div>
+          {visible.length === 0 ? (
+            <div className="rounded-2xl border border-border bg-surface">
+              <EmptyState
+                title="No matching questions"
+                description={hideLearned && !term ? 'You have learned everything in this list.' : 'Try a shorter search or another difficulty.'}
+                action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+              {visible.map((q) => {
+                const open = openIds.has(q.id);
+                const learned = done.has(q.id);
+                return (
+                  <article key={q.id}>
+                    <h2 className="font-sans tracking-normal">
+                      <button
+                        type="button"
+                        onClick={() => setOpen(q.id, !open)}
+                        aria-expanded={open}
+                        aria-controls={`answer-${q.id}`}
+                        className="flex w-full items-start gap-3 px-3 py-3.5 text-left transition-colors hover:bg-surface-2 sm:px-4"
+                      >
+                        <QuestionNumber n={q.number} done={learned} />
+                        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6">
+                          {renderInlineFormatting(q.text)}
+                        </span>
+                        <DifficultyLabel value={q.difficulty} className="hidden shrink-0 leading-6 sm:block" />
+                        <ChevronDown
+                          size={16}
+                          className={cn('mt-1 shrink-0 text-fg-subtle transition-transform', open && 'rotate-180')}
+                        />
+                      </button>
+                    </h2>
+                    {open && (
+                      <div id={`answer-${q.id}`} className="px-4 pb-5 sm:pl-14 sm:pr-10">
+                        <div className="max-w-[70ch] text-[15px]">{renderFormattedAnswer(q.answer)}</div>
+                        <Button
+                          variant={learned ? 'ghost' : 'secondary'}
+                          size="sm"
+                          className="mt-3"
+                          aria-pressed={learned}
+                          leftIcon={<Check size={14} />}
+                          onClick={() => setDone(q.id, !learned)}
+                        >
+                          {learned ? 'Learned (undo)' : 'Mark as learned'}
+                        </Button>
                       </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
     </PageShell>
   );

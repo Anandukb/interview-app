@@ -2,7 +2,7 @@ import type { HTMLAttributes, ThHTMLAttributes, TdHTMLAttributes, ReactNode } fr
 import { cn } from '../../lib/cn';
 
 export const TableWrap = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <div className={cn('bg-surface border border-border rounded-2xl overflow-hidden shadow-sm edge-light', className)}>
+  <div className={cn('bg-surface border border-border rounded-2xl overflow-hidden', className)}>
     <div className="overflow-x-auto">{children}</div>
   </div>
 );
@@ -18,7 +18,7 @@ export const Th = ({ children, className, ...rest }: ThHTMLAttributes<HTMLTableC
   <th
     className={cn(
       'sticky top-0 z-10 px-4 py-3 text-left',
-      'text-[11px] font-bold uppercase tracking-[0.1em] text-fg-subtle',
+      'text-[13px] font-medium text-fg-muted',
       'bg-surface-2 border-b border-border',
       className
     )}

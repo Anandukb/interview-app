@@ -1,11 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Inbox, Clock3, CheckCircle2, XCircle, ArrowRight, HelpCircle, Layers, ListChecks } from 'lucide-react';
 import { useAppSelector } from '../../store/hooks';
 import { Badge } from '../../components/ui/Badge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TableWrap, Table, Th, Td, TableRow } from '../../components/ui/Table';
-import { cn } from '../../lib/cn';
 
 const STATUS_TONE = { pending: 'warning', approved: 'success', rejected: 'danger' } as const;
 const TABLE_LABEL = { Quesitons: 'Question', Platforms: 'Platform', 'Questions Types': 'Question Type' } as const;
@@ -24,10 +22,10 @@ const ContributorDashboard = () => {
   const rejectedCount = mine.filter((c) => c.status === 'rejected').length;
 
   const stats = [
-    { label: 'Total Submissions', value: mine.length, icon: Inbox, gradient: 'from-violet-500 to-fuchsia-500' },
-    { label: 'Pending Review',    value: pendingCount,  icon: Clock3,       gradient: 'from-amber-500 to-orange-500' },
-    { label: 'Approved',          value: approvedCount, icon: CheckCircle2, gradient: 'from-emerald-500 to-teal-500' },
-    { label: 'Rejected',          value: rejectedCount, icon: XCircle,      gradient: 'from-rose-500 to-red-600' },
+    { label: 'Total Submissions', value: mine.length, icon: Inbox },
+    { label: 'Pending Review',    value: pendingCount,  icon: Clock3 },
+    { label: 'Approved',          value: approvedCount, icon: CheckCircle2 },
+    { label: 'Rejected',          value: rejectedCount, icon: XCircle },
   ];
 
   const quickActions = [
@@ -43,34 +41,27 @@ const ContributorDashboard = () => {
   return (
     <div>
       <PageHeader
-        title={<>Welcome, <span className="gradient-text">Contributor</span> 👋</>}
+        title="Your contributions"
         description="Everything you submit here is reviewed by a superadmin before it goes live."
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {stats.map((stat, i) => {
+      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05, duration: 0.25 }}
-              className="relative bg-surface border border-border rounded-xl p-5 overflow-hidden shadow-sm"
-            >
-              <div className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80', stat.gradient)} />
-              <div className={cn('h-11 w-11 grid place-items-center rounded-xl text-white shadow-md bg-gradient-to-br mb-4', stat.gradient)}>
-                <Icon size={20} />
+            <div key={stat.label} className="bg-surface p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 text-fg-muted">
+                <span className="text-sm font-medium">{stat.label}</span>
+                <Icon size={16} className="text-fg-subtle" />
               </div>
-              <div className="text-3xl font-bold tracking-tight">{stat.value}</div>
-              <div className="mt-1 text-sm font-semibold text-fg">{stat.label}</div>
-            </motion.div>
+              <div className="mt-2 text-3xl font-bold tabular-nums">{stat.value}</div>
+            </div>
           );
         })}
       </div>
 
       <div className="mb-8">
-        <h2 className="text-sm font-bold text-fg uppercase tracking-wider mb-3">Quick actions</h2>
+        <h2 className="text-base font-semibold mb-3">Quick actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {quickActions.map((a) => {
             const Icon = a.icon;
@@ -93,7 +84,7 @@ const ContributorDashboard = () => {
 
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-fg uppercase tracking-wider">Recent submissions</h2>
+          <h2 className="text-base font-semibold">Recent submissions</h2>
           <button
             onClick={() => navigate('/contributor/pending-changes')}
             className="text-xs font-semibold text-brand hover:underline"

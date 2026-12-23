@@ -30,7 +30,7 @@ const AdminAwaitingApproval = ({ role }: AdminAwaitingApprovalProps) => {
         className="relative w-full max-w-md"
       >
         <div className="bg-surface/90 backdrop-blur-xl border border-border rounded-2xl shadow-2xl p-8 flex flex-col items-center text-center gap-4">
-          <Logo height={56} />
+          <Logo full height={88} />
 
           <div className={rejected ? 'text-danger' : 'text-warning'}>
             {rejected ? <ShieldOff size={32} /> : <Clock3 size={32} />}

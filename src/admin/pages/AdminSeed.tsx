@@ -36,6 +36,7 @@ import {
   type Question,
 } from '../../data/mockQuestions';
 import { nodePracticalQuestions } from '../../data/nodeMockQuestions';
+import { chatQuestions, seniorQuestions, type SeniorQuestion } from '../../data/seniorQuestions';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { PageHeader, ErrorBanner } from '../../components/ui/PageHeader';
@@ -83,6 +84,39 @@ const practicalItem = (q: Question): PreparedItem => ({
   },
 });
 
+const seniorItem = (q: SeniorQuestion): PreparedItem => {
+  const { sections } = q;
+  const base = { title: q.title, difficulty: q.difficulty, tags: q.tags };
+
+  switch (q.kind) {
+    case 'theory':
+      return { title: q.title, row: { ...base, questions: q.title, answer: sections.answer } };
+    case 'output':
+      return {
+        title: q.title,
+        row: {
+          ...base,
+          questions: q.title,
+          code: sections.code,
+          options: sections.options.split('\n').map((label, i) => ({ id: `opt-${i}`, label })),
+          expected_output: sections.expected,
+          answer: sections.answer,
+        },
+      };
+    case 'practical':
+      return {
+        title: q.title,
+        row: {
+          ...base,
+          questions: sections.prompt,
+          code: sections.code,
+          solution_code: sections.solution,
+          hint: sections.hint,
+        },
+      };
+  }
+};
+
 interface SeedSource {
   platformKey: string;
   kind: QuestionKind;
@@ -90,7 +124,33 @@ interface SeedSource {
   items: PreparedItem[];
 }
 
+const SENIOR_KINDS: Record<SeniorQuestion['kind'], { kind: QuestionKind; label: string }> = {
+  theory: { kind: 'theory', label: 'Theory' },
+  output: { kind: 'output-prediction', label: 'Output Prediction' },
+  practical: { kind: 'practical', label: 'Practical' },
+};
+const SENIOR_PLATFORMS: Record<string, string> = {
+  react: 'React', js: 'JavaScript', ts: 'TypeScript', node: 'Node.js', html: 'HTML', css: 'CSS',
+};
+
+/** One source per platform + kind, so each can be imported on its own. */
+const toSources = (questions: SeniorQuestion[], labelFor: (name: string) => string): SeedSource[] =>
+  Object.entries(SENIOR_PLATFORMS).flatMap(([platformKey, name]) =>
+    Object.entries(SENIOR_KINDS).flatMap(([fileKind, { kind, label }]) => {
+      const items = questions
+        .filter((q) => q.platformKey === platformKey && q.kind === fileKind)
+        .map(seniorItem);
+      return items.length ? [{ platformKey, kind, label: `${labelFor(name)} — ${label}`, items }] : [];
+    })
+  );
+
+const NEW_SOURCES: SeedSource[] = [
+  ...toSources(seniorQuestions, (name) => `Senior ${name}`),
+  ...toSources(chatQuestions, (name) => `${name} from shared posts`),
+];
+
 const SOURCES: SeedSource[] = [
+  ...NEW_SOURCES,
   // ── Theory ──
   { platformKey: 'js',           kind: 'theory', label: 'JavaScript — Theory',              items: jsTheoryQuestions.map(theoryItem) },
   { platformKey: 'react',        kind: 'theory', label: 'React — Theory',                   items: reactTheoryQuestions.map(theoryItem) },
@@ -132,6 +192,9 @@ const EMPTY_PROGRESS: SeedProgress = {
   done: 0, total: 0, inserted: 0, skipped: 0, errors: [], current: '', perSource: {},
 };
 
+const dedupeKeyOf = (platformId: unknown, typeId: unknown, title: string | null) =>
+  `${platformId}|${typeId}|${(title ?? '').trim().toLowerCase()}`;
+
 const kindLabel = (kind: QuestionKind) => {
   switch (kind) {
     case 'theory': return 'Theory';
@@ -146,27 +209,50 @@ const AdminSeed = () => {
   const dispatch = useAppDispatch();
   const platforms = useAppSelector((s) => s.adminPlatforms.data);
   const questionTypes = useAppSelector((s) => s.adminQuestionTypes.data);
+  const existingQuestions = useAppSelector((s) => s.adminQuestions.data);
 
   const [seeding, setSeeding] = useState(false);
   const [progress, setProgress] = useState<SeedProgress>(EMPTY_PROGRESS);
   const [completed, setCompleted] = useState(false);
-
-  const summary = useMemo(() =>
-    SOURCES.map((src) => ({
-      ...src,
-      platform: platforms.find((p) => p.key === src.platformKey),
-      typeId: questionTypes.find((qt) => detectQuestionKind(qt.name) === src.kind)?.id,
-      count: src.items.length,
-    })),
-    [platforms, questionTypes]
+  // Older sources start unticked, so an import can't bring back questions that
+  // were deliberately deleted since they were first seeded.
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(NEW_SOURCES.map((s) => s.label))
   );
 
-  const sourceKey = (s: { platformKey: string; kind: QuestionKind }) => `${s.platformKey}|${s.kind}`;
+  const summary = useMemo(() => {
+    const existing = new Set(
+      existingQuestions.map((q) => dedupeKeyOf(q.platformId, q.questionTypeId, q.title))
+    );
+    return SOURCES.map((src) => {
+      const platform = platforms.find((p) => p.key === src.platformKey);
+      const typeId = questionTypes.find((qt) => detectQuestionKind(qt.name) === src.kind)?.id;
+      return {
+        ...src,
+        platform,
+        typeId,
+        count: src.items.length,
+        newCount: src.items.filter((i) => !existing.has(dedupeKeyOf(platform?.id, typeId, i.title))).length,
+      };
+    });
+  }, [platforms, questionTypes, existingQuestions]);
 
-  const totalCount = summary.reduce((s, x) => s + x.count, 0);
+  const chosen = summary.filter((s) => selected.has(s.label));
+  const allSelected = chosen.length === summary.length;
+
+  const toggleSource = (label: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(label)) next.add(label);
+      return next;
+    });
+  };
+
+  const totalCount = chosen.reduce((s, x) => s + x.count, 0);
+  const newTotal = chosen.reduce((s, x) => s + x.newCount, 0);
   const missingPlatforms = [...new Set(summary.filter((s) => !s.platform).map((s) => s.platformKey))];
   const missingKinds = [...new Set(summary.filter((s) => !s.typeId).map((s) => s.kind))];
-  const readySources = summary.filter((s) => s.platform && s.typeId);
+  const readySources = chosen.filter((s) => s.platform && s.typeId);
   const readyCount = readySources.reduce((s, x) => s + x.count, 0);
 
   const handleSeed = async () => {
@@ -174,7 +260,7 @@ const AdminSeed = () => {
     setCompleted(false);
     setProgress({ ...EMPTY_PROGRESS, total: totalCount });
 
-    let existingKeys = new Set<string>();
+    let existingKeys: Set<string>;
     try {
       const { data, error } = await supabase
         .from('Quesitons')
@@ -182,15 +268,22 @@ const AdminSeed = () => {
       if (error) throw new Error(error.message);
       existingKeys = new Set(
         (data ?? []).map((r: { title: string | null; platform_id: number | string | null; question_type_id: number | string | null }) =>
-          `${r.platform_id}|${r.question_type_id}|${(r.title ?? '').trim().toLowerCase()}`
+          dedupeKeyOf(r.platform_id, r.question_type_id, r.title)
         )
       );
     } catch (e) {
-      console.warn('Pre-fetch existing titles failed:', e);
+      // Without this list nothing can be checked for duplicates, so stop here.
+      setProgress((p) => ({
+        ...p,
+        errors: [{ source: 'Duplicate check', title: 'Could not read existing questions', message: errMsg(e) }],
+      }));
+      setSeeding(false);
+      setCompleted(true);
+      return;
     }
 
-    for (const src of summary) {
-      const key = sourceKey(src);
+    for (const src of chosen) {
+      const key = src.label;
 
       if (!src.platform || !src.typeId) {
         for (const item of src.items) {
@@ -210,7 +303,7 @@ const AdminSeed = () => {
       const typeId = Number(src.typeId);
 
       for (const item of src.items) {
-        const dedupeKey = `${platformId}|${typeId}|${item.title.trim().toLowerCase()}`;
+        const dedupeKey = dedupeKeyOf(platformId, typeId, item.title);
         setProgress((p) => ({ ...p, current: `${src.label}: ${item.title.slice(0, 80)}` }));
 
         if (existingKeys.has(dedupeKey)) {
@@ -255,8 +348,8 @@ const AdminSeed = () => {
   return (
     <div>
       <PageHeader
-        title="Seed Questions"
-        description="Import every hardcoded question (theory, output-prediction, practical) into Supabase, mapped by platform and type."
+        title="Import questions"
+        description="Add question sets to Supabase. Questions that already exist are skipped."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4">
@@ -264,21 +357,40 @@ const AdminSeed = () => {
         <Card className="lg:col-span-3" bleed>
           <div className="px-5 py-4 border-b border-border flex items-center gap-2">
             <Database size={16} className="text-brand" />
-            <span className="text-sm font-bold uppercase tracking-wider text-fg-muted">Source counts</span>
+            <span className="text-sm font-semibold">Source counts</span>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <thead>
                 <tr>
+                  <Th className="w-10">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all sources"
+                      checked={allSelected}
+                      onChange={() => setSelected(new Set(allSelected ? [] : summary.map((s) => s.label)))}
+                      className="h-4 w-4 accent-brand"
+                    />
+                  </Th>
                   <Th>Source</Th>
                   <Th>Platform</Th>
                   <Th>Type</Th>
                   <Th className="text-right">Questions</Th>
+                  <Th className="text-right">New</Th>
                 </tr>
               </thead>
               <tbody>
                 {summary.map((s) => (
-                  <TableRow key={sourceKey(s) + s.label}>
+                  <TableRow key={s.label}>
+                    <Td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${s.label}`}
+                        checked={selected.has(s.label)}
+                        onChange={() => toggleSource(s.label)}
+                        className="h-4 w-4 accent-brand"
+                      />
+                    </Td>
                     <Td className="font-medium">{s.label}</Td>
                     <Td>
                       {s.platform
@@ -291,11 +403,13 @@ const AdminSeed = () => {
                         : <Badge tone="danger">No "{kindLabel(s.kind)}" type</Badge>}
                     </Td>
                     <Td className="text-right font-mono">{s.count}</Td>
+                    <Td className={`text-right font-mono ${s.newCount ? 'text-success' : 'text-fg-subtle'}`}>{s.newCount}</Td>
                   </TableRow>
                 ))}
                 <TableRow className="bg-surface-2">
-                  <Td colSpan={3} className="text-right font-semibold">Total ({readyCount} ready)</Td>
+                  <Td colSpan={4} className="text-right font-semibold">Selected</Td>
                   <Td className="text-right font-mono font-bold text-brand">{totalCount}</Td>
+                  <Td className="text-right font-mono font-bold text-success">{newTotal}</Td>
                 </TableRow>
               </tbody>
             </Table>
@@ -306,12 +420,12 @@ const AdminSeed = () => {
         <Card className="lg:col-span-2 flex flex-col gap-4">
           <CardHeader>
             <Sparkles size={16} className="text-brand" />
-            <CardTitle>Seed everything</CardTitle>
+            <CardTitle>Import selected</CardTitle>
           </CardHeader>
 
           <p className="text-sm text-fg-muted">
-            One click inserts every question above that isn't already in Supabase (matched by
-            platform + type + title), across all three question kinds.
+            {newTotal} of the {totalCount} selected questions are new. The rest already exist, with the
+            same platform, type and title, and will be skipped.
           </p>
 
           {(missingPlatforms.length > 0 || missingKinds.length > 0) && (
@@ -332,12 +446,12 @@ const AdminSeed = () => {
           <div className="flex items-center gap-2 mt-auto">
             <Button
               onClick={handleSeed}
-              disabled={readyCount === 0}
+              disabled={readyCount === 0 || newTotal === 0}
               loading={seeding}
               leftIcon={!seeding && <Database size={16} />}
               className="flex-1"
             >
-              {seeding ? 'Seeding…' : 'Start Seeding'}
+              {seeding ? 'Importing…' : `Import ${newTotal} question${newTotal === 1 ? '' : 's'}`}
             </Button>
             {completed && !seeding && (
               <Button variant="secondary" onClick={reset} leftIcon={<RefreshCw size={14} />}>Reset</Button>
@@ -353,7 +467,7 @@ const AdminSeed = () => {
               ? <CheckCircle2 size={16} className="text-success" />
               : <Loader2 size={16} className="text-brand animate-[spin-slow_1s_linear_infinite]" />
             }
-            <CardTitle>{completed ? 'Done' : 'Seeding in progress'}</CardTitle>
+            <CardTitle>{completed ? 'Done' : 'Importing'}</CardTitle>
           </CardHeader>
 
           {/* Progress bar */}
@@ -363,7 +477,7 @@ const AdminSeed = () => {
             </span>
             <div className="flex-1 h-2 bg-surface-3 border border-border rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-gradient-to-r from-brand to-brand-2"
+                className="h-full bg-brand"
                 initial={{ width: 0 }}
                 animate={{ width: `${percent}%` }}
                 transition={{ type: 'tween', duration: 0.18 }}
@@ -395,10 +509,10 @@ const AdminSeed = () => {
                   </thead>
                   <tbody>
                     {summary.map((src) => {
-                      const stats = progress.perSource[sourceKey(src)];
+                      const stats = progress.perSource[src.label];
                       if (!stats) return null;
                       return (
-                        <TableRow key={sourceKey(src) + src.label}>
+                        <TableRow key={src.label}>
                           <Td className="font-medium">{src.label}</Td>
                           <Td className="font-mono text-success">{stats.inserted ?? 0}</Td>
                           <Td className="font-mono text-fg-muted">{stats.skipped ?? 0}</Td>
@@ -442,7 +556,7 @@ const StatTile = ({
   return (
     <div className="bg-surface-3 border border-border rounded-lg p-3 text-center">
       <div className={`text-2xl font-bold font-mono ${colorMap[tone]}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-fg-subtle mt-0.5">{label}</div>
+      <div className="text-xs text-fg-subtle mt-0.5">{label}</div>
     </div>
   );
 };

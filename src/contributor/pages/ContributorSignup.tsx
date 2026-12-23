@@ -54,26 +54,19 @@ const ContributorSignup = () => {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center bg-bg overflow-hidden px-4 py-10">
-      {/* Shared ambient treatment — same drifting orbs + grid as the public site. */}
-      <div className="ambient" aria-hidden>
-        <div className="ambient-grid" />
-        <div className="ambient-orb ambient-orb-a" />
-        <div className="ambient-orb ambient-orb-b" />
-      </div>
-
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.2 }}
         className="relative w-full max-w-md"
       >
-        <div className="glass rounded-3xl shadow-xl p-8 edge-light">
+        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
           <div className="flex flex-col items-center text-center mb-8">
-            <Logo height={64} className="mb-4" />
+            <Logo full height={88} className="mb-4" />
             <p className="text-sm text-fg-muted">Request contributor access</p>
           </div>
 

@@ -41,7 +41,7 @@ const RichTextEditor = ({ value, onChange, placeholder, label }: RichTextEditorP
     <div className="rounded-xl border border-border bg-surface overflow-hidden focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors">
       {label && (
         <div className="px-4 py-2 bg-surface-2 border-b border-border">
-          <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider">{label}</span>
+          <span className="text-[13px] font-medium text-fg">{label}</span>
         </div>
       )}
 

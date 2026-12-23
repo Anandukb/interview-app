@@ -49,7 +49,7 @@ const QuestionPreview = ({ form, kind, platform, questionType }: PreviewProps) =
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-xl bg-gradient-to-br from-brand/10 via-brand/5 to-brand-2/10 border border-brand/25 p-5">
+      <div className="rounded-xl border border-border bg-surface-2 p-5">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           {platform && <Badge tone="brand">{platform.name}</Badge>}
           {questionType && <Badge tone="success">{questionType.name}</Badge>}
@@ -209,7 +209,7 @@ const PreviewSection = ({
     tone === 'warning' ? 'bg-warning/5 border-warning/30' : 'bg-surface border-border'
   )}>
     <div className={cn(
-      'px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider flex items-center gap-2',
+      'px-4 py-2.5 border-b text-[13px] font-semibold flex items-center gap-2',
       tone === 'warning'
         ? 'bg-warning/10 border-warning/30 text-warning'
         : 'bg-brand/8 border-border text-brand'

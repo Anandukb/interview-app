@@ -1,91 +1,57 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
-import { useState } from 'react';
 import { ThemeToggle } from './ui/ThemeToggle';
-import { Logo } from './Logo';
-import { spring } from '../lib/motion';
-import { cn } from '../lib/cn';
+import { Logo, LogoMark } from './Logo';
 
-interface PageNavProps {
-  /** Back link target. When omitted, the brand mark takes the left slot. */
-  backTo?: string;
-  backLabel?: ReactNode;
-  /** Right-side controls. The theme toggle is always appended. */
-  actions?: ReactNode;
-  /** Show an Admin shortcut on the right. */
-  showAdminLink?: boolean;
-  className?: string;
+export interface Crumb {
+  label: string;
+  /** Omit for the current page. */
+  to?: string;
 }
 
-/**
- * Sticky top bar. It starts transparent and flush with the page, then
- * condenses into a frosted, bordered bar once the user scrolls — so the
- * hero gets the full canvas but the nav stays reachable.
- */
-export const PageNav = ({
-  backTo,
-  backLabel = 'Back',
-  actions,
-  showAdminLink = false,
-  className,
-}: PageNavProps) => {
-  const { scrollY } = useScroll();
-  const [condensed, setCondensed] = useState(false);
+interface PageNavProps {
+  crumbs?: Crumb[];
+  /** Right-side controls. The theme toggle is always appended. */
+  actions?: ReactNode;
+}
 
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    // Small hysteresis band stops the bar flickering when scrolling near 12px.
-    setCondensed((prev) => (prev ? y > 6 : y > 18));
-  });
-
-  return (
-    <motion.div
-      className={cn(
-        'sticky top-0 z-40 -mx-5 sm:-mx-8 mb-4 sm:mb-6',
-        'px-5 sm:px-8 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300',
-        condensed
-          ? 'border-b border-border bg-surface/70 backdrop-blur-xl shadow-sm'
-          : 'border-b border-transparent bg-transparent',
-        className
-      )}
-    >
-      <div className={cn('flex items-center justify-between gap-3 transition-all duration-300', condensed ? 'h-14' : 'h-16')}>
-        {backTo ? (
-          <Link
-            to={backTo}
-            className="group inline-flex items-center gap-2 h-9 pl-2.5 pr-3.5 rounded-xl text-sm font-medium
-                       text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
-          >
-            <ArrowLeft size={15} className="transition-transform duration-300 group-hover:-translate-x-1" />
-            {backLabel}
-          </Link>
-        ) : (
-          <BrandMark />
-        )}
-
-        <div className="flex items-center gap-2">
-          {actions}
-          {showAdminLink && (
-            <Link
-              to="/admin/login"
-              className="hidden sm:inline-flex items-center h-9 px-3.5 rounded-xl text-[13px] font-semibold
-                         text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
-            >
-              Admin
-            </Link>
+export const PageNav = ({ crumbs = [], actions }: PageNavProps) => (
+  <header className="glass sticky top-0 z-40 border-b border-border">
+    <div className="mx-auto flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-3">
+        <Link to="/" aria-label="IntHack home" className="shrink-0">
+          {crumbs.length === 0 ? (
+            <Logo height={36} />
+          ) : (
+            <>
+              <LogoMark size={32} className="sm:hidden" />
+              <Logo height={36} className="hidden sm:block" />
+            </>
           )}
-          <ThemeToggle compact />
-        </div>
-      </div>
-    </motion.div>
-  );
-};
+        </Link>
 
-const BrandMark = () => (
-  <Link to="/" className="inline-flex items-center group" aria-label="Int Hack home">
-    <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} transition={spring} className="inline-flex">
-      <Logo height={34} />
-    </motion.span>
-  </Link>
+        {crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+            {crumbs.map((c) => (
+              <Fragment key={c.label}>
+                <span aria-hidden className="text-border-strong">/</span>
+                {c.to ? (
+                  <Link to={c.to} className="shrink-0 text-fg-muted transition-colors hover:text-fg hover:underline underline-offset-4">
+                    {c.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page" className="truncate font-semibold">{c.label}</span>
+                )}
+              </Fragment>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        {actions}
+        <ThemeToggle compact />
+      </div>
+    </div>
+  </header>
 );

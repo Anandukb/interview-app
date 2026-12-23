@@ -695,7 +695,7 @@ const AdminQuestions = () => {
                             <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-brand/15 text-brand">
                               <FileText size={14} />
                             </span>
-                            <span className="text-xs font-bold text-fg-muted uppercase tracking-wider">
+                            <span className="text-[13px] font-semibold text-fg-muted">
                               {answerSectionTitle}
                             </span>
                           </div>
@@ -968,7 +968,7 @@ const FormSection = ({
       <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-brand/15 text-brand">
         {icon}
       </span>
-      <span className="text-xs font-bold text-fg-muted uppercase tracking-wider">{title}</span>
+      <span className="text-[13px] font-semibold text-fg-muted">{title}</span>
     </div>
     <div className="p-3">{children}</div>
   </div>
@@ -1124,7 +1124,7 @@ const ExpectedOutputSection = ({
               {/* Current sequence */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-fg-muted uppercase tracking-wider">Output Sequence</span>
+                  <span className="text-[13px] font-semibold text-fg-muted">Output Sequence</span>
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, expectedOutput: '' }))}

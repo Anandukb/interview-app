@@ -55,7 +55,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     { to: '/admin/question-types', icon: ListChecks,      label: 'Question Types' },
     { to: '/admin/questions',      icon: HelpCircle,      label: 'Questions' },
     { to: '/admin/pending-changes', icon: Inbox, label: 'Pending Changes', badge: pendingCount || undefined },
-    { to: '/admin/seed',           icon: Database, label: 'Seed Data' },
+    { to: '/admin/seed',           icon: Database, label: 'Import Questions' },
     { to: '/admin/contributors',   icon: Users, label: 'Contributors' },
   ], [pendingCount]);
 
@@ -103,14 +103,14 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
         {/* Brand */}
         <div className="flex flex-col items-start gap-1 px-5 py-4 border-b border-border">
           <Logo height={36} />
-          <span className="text-[10px] font-bold tracking-widest text-fg-subtle uppercase pl-1">
+          <span className="text-xs font-medium text-fg-subtle pl-1">
             Admin Panel
           </span>
         </div>
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 overflow-y-auto">
-          <p className="px-2 mb-2 text-[10px] font-bold tracking-widest text-fg-subtle uppercase">
+          <p className="px-2 mb-2 text-xs font-medium text-fg-subtle">
             Navigation
           </p>
           <div className="space-y-1">
@@ -164,7 +164,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
                           />
                           <span className="relative z-10 flex-1">{item.label}</span>
                           {!!item.badge && (
-                            <span className="relative z-10 inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-brand text-white text-[10px] font-bold tabular-nums">
+                            <span className="relative z-10 inline-flex items-center justify-center h-5 min-w-5 px-1.5 rounded-full bg-brand text-brand-fg text-[10px] font-bold tabular-nums">
                               {item.badge}
                             </span>
                           )}
@@ -229,7 +229,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
         {/* Footer */}
         <div className="px-3 pb-4 pt-2 border-t border-border space-y-2">
           <div className="flex items-center justify-between px-2 py-1">
-            <span className="text-[10px] font-bold tracking-widest text-fg-subtle uppercase">Theme</span>
+            <span className="text-xs font-medium text-fg-subtle">Theme</span>
             <ThemeToggle compact />
           </div>
           <button
@@ -266,7 +266,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-surface-3 border border-border">
-              <div className="h-6 w-6 grid place-items-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-white text-xs font-bold">
+              <div className="h-6 w-6 grid place-items-center rounded-full bg-brand text-brand-fg text-xs font-bold">
                 S
               </div>
               <span className="text-[13px] font-semibold">Superadmin</span>

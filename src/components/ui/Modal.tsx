@@ -46,7 +46,7 @@ export const Modal = ({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-md"
+          className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6 bg-black/60"
           onClick={onClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -57,7 +57,7 @@ export const Modal = ({
         >
           <motion.div
             className={cn(
-              'relative w-full bg-surface border border-border rounded-3xl shadow-xl flex flex-col edge-light',
+              'relative w-full bg-surface border border-border rounded-3xl shadow-xl flex flex-col',
               maxWidth,
               maxHeight,
               'overflow-hidden'
@@ -79,7 +79,7 @@ export const Modal = ({
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="shrink-0 -mt-0.5 -mr-1 h-8 w-8 inline-flex items-center justify-center rounded-lg text-fg-muted hover:text-fg hover:bg-surface-3 hover:rotate-90 transition-all duration-300"
+                className="shrink-0 -mt-0.5 -mr-1 h-8 w-8 inline-flex items-center justify-center rounded-lg text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
               >
                 <X size={18} />
               </button>

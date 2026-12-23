@@ -71,3 +71,67 @@ export const fetchQuestionsFor = async (
   if (error) throw new Error(error.message);
   return (data as QuestionRow[]).map(rowToQuestion);
 };
+
+// ── Question index ───────────────────────────────────────────────────────────
+// One light query (no answers or code) that powers the counts on the landing
+// and format pages, and picks the question of the day.
+
+export interface QuestionIndexEntry {
+  id: string;
+  platformId: string;
+  kind: QuestionKind;
+  /** Output prediction with a single correct option, so it can be answered in one click. */
+  oneClick: boolean;
+}
+
+const PAGE_SIZE = 1000; // PostgREST's default row cap
+let indexPromise: Promise<QuestionIndexEntry[]> | null = null;
+
+const loadIndex = async (): Promise<QuestionIndexEntry[]> => {
+  const types = await getQuestionTypes();
+  const kindById = new Map(types.map((t) => [String(t.id), detectQuestionKind(t.name)]));
+  const entries: QuestionIndexEntry[] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(QUESTIONS_TABLE)
+      .select('id, platform_id, question_type_id, expected_output')
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+
+    for (const row of data as Pick<QuestionRow, 'id' | 'platform_id' | 'question_type_id' | 'expected_output'>[]) {
+      const kind = kindById.get(String(row.question_type_id)) ?? 'unknown';
+      const expected = (row.expected_output ?? '').trim();
+      entries.push({
+        id: String(row.id),
+        platformId: String(row.platform_id),
+        kind,
+        oneClick: kind === 'output-prediction' && expected !== '' && !expected.includes('\n'),
+      });
+    }
+    if (data.length < PAGE_SIZE) return entries;
+  }
+};
+
+export const fetchQuestionIndex = (): Promise<QuestionIndexEntry[]> => {
+  indexPromise ??= loadIndex().catch((err) => {
+    indexPromise = null; // let the next visit retry
+    throw err;
+  });
+  return indexPromise;
+};
+
+/** Everyone sees the same question on the same (local) date. */
+export const fetchQuestionOfTheDay = async (): Promise<AdminQuestion | null> => {
+  const pool = (await fetchQuestionIndex()).filter((q) => q.oneClick);
+  if (pool.length === 0) return null;
+  const now = new Date();
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+  // Step by a prime so consecutive days don't walk through one topic in order.
+  const { id } = pool[(day * 37) % pool.length];
+
+  const { data, error } = await supabase.from(QUESTIONS_TABLE).select('*').eq('id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? rowToQuestion(data as QuestionRow) : null;
+};

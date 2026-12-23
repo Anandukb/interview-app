@@ -159,7 +159,7 @@ const AdminPendingChanges = () => {
           >
             {s}
             {s === 'pending' && pendingCount > 0 && (
-              <span className="ml-1.5 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-brand text-white text-[10px]">
+              <span className="ml-1.5 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-brand text-brand-fg text-[10px]">
                 {pendingCount}
               </span>
             )}

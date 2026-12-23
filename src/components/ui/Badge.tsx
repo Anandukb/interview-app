@@ -22,8 +22,8 @@ const TONE: Record<Tone, string> = {
 export const Badge = ({ tone = 'neutral', dot, className, children, ...rest }: BadgeProps) => (
   <span
     className={cn(
-      'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border',
-      'text-[11px] font-semibold tracking-wide',
+      'inline-flex items-center gap-1.5 px-2 py-0.5 rounded border',
+      'text-xs font-medium',
       TONE[tone],
       className
     )}

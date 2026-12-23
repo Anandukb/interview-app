@@ -7,16 +7,12 @@ import {
 } from 'react';
 import { cn } from '../../lib/cn';
 
-/**
- * Fields sit on the inset surface at rest and lift to the card surface on
- * focus — the same "this is now active" cue the rest of the app uses.
- */
 const FIELD_BASE =
-  'w-full rounded-xl border border-border bg-surface-3 px-3.5 py-2.5 text-sm text-fg ' +
+  'w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-fg ' +
   'placeholder:text-fg-subtle outline-none ' +
-  'transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ' +
+  'transition-[border-color,box-shadow] duration-150 ' +
   'hover:border-border-strong ' +
-  'focus:border-brand focus:bg-surface focus:shadow-[0_0_0_4px_rgb(var(--brand)/0.12)] ' +
+  'focus:border-brand focus:shadow-[0_0_0_3px_rgb(var(--brand)/0.18)] ' +
   'disabled:opacity-60 disabled:cursor-not-allowed';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
@@ -66,7 +62,7 @@ interface FieldProps {
 export const Field = ({ label, hint, error, required, children, className }: FieldProps) => (
   <div className={cn('flex flex-col gap-1.5', className)}>
     {label && (
-      <label className="text-[11px] font-semibold text-fg-muted uppercase tracking-[0.1em]">
+      <label className="text-[13px] font-medium text-fg">
         {label}
         {required && <span className="text-danger ml-1">*</span>}
       </label>

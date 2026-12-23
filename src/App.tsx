@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 import { initAdminAuth } from './store/slices/adminAuthSlice';
@@ -18,27 +18,30 @@ import {
 
 import LandingPage from './pages/LandingPage';
 import QuestionTypesPage from './pages/QuestionTypesPage';
-import PracticalQuestionsPage from './pages/PracticalQuestionsPage';
 import TheoryQuestionsPage from './pages/TheoryQuestionsPage';
 import OutputPredictionPage from './pages/OutputPredictionPage';
 
+// The code editor and both portals load on demand, so visitors reading
+// questions never download them.
+const PracticalQuestionsPage = lazy(() => import('./pages/PracticalQuestionsPage'));
+
 // ── Admin pages (superadmin only) ────────────────────────────────────────────────
-import AdminLogin from './admin/pages/AdminLogin';
-import AdminAwaitingApproval from './admin/pages/AdminAwaitingApproval';
-import AdminDashboard from './admin/pages/AdminDashboard';
-import AdminPlatforms from './admin/pages/AdminPlatforms';
-import AdminQuestionTypes from './admin/pages/AdminQuestionTypes';
-import AdminQuestions from './admin/pages/AdminQuestions';
-import AdminSeed from './admin/pages/AdminSeed';
-import AdminPendingChanges from './admin/pages/AdminPendingChanges';
-import AdminContributors from './admin/pages/AdminContributors';
-import AdminLayout from './admin/components/AdminLayout';
+const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'));
+const AdminAwaitingApproval = lazy(() => import('./admin/pages/AdminAwaitingApproval'));
+const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'));
+const AdminPlatforms = lazy(() => import('./admin/pages/AdminPlatforms'));
+const AdminQuestionTypes = lazy(() => import('./admin/pages/AdminQuestionTypes'));
+const AdminQuestions = lazy(() => import('./admin/pages/AdminQuestions'));
+const AdminSeed = lazy(() => import('./admin/pages/AdminSeed'));
+const AdminPendingChanges = lazy(() => import('./admin/pages/AdminPendingChanges'));
+const AdminContributors = lazy(() => import('./admin/pages/AdminContributors'));
+const AdminLayout = lazy(() => import('./admin/components/AdminLayout'));
 
 // ── Contributor pages (own portal — reuses the same content pages above) ────────
-import ContributorLogin from './contributor/pages/ContributorLogin';
-import ContributorSignup from './contributor/pages/ContributorSignup';
-import ContributorDashboard from './contributor/pages/ContributorDashboard';
-import ContributorLayout from './contributor/components/ContributorLayout';
+const ContributorLogin = lazy(() => import('./contributor/pages/ContributorLogin'));
+const ContributorSignup = lazy(() => import('./contributor/pages/ContributorSignup'));
+const ContributorDashboard = lazy(() => import('./contributor/pages/ContributorDashboard'));
+const ContributorLayout = lazy(() => import('./contributor/components/ContributorLayout'));
 
 // ── Protected routes — strictly separated by role ────────────────────────────────
 const ProtectedAdminRoute = ({ children }: { children: React.ReactNode }) => {
@@ -86,6 +89,7 @@ function App() {
 
   return (
     <div className="app-container">
+      <Suspense fallback={<div className="min-h-dvh bg-bg" aria-busy="true" />}>
       <Routes>
         {/* ── Main app ── */}
         <Route path="/" element={<LandingPage />} />
@@ -117,6 +121,7 @@ function App() {
         <Route path="/contributor" element={<Navigate to="/contributor/login" replace />} />
         <Route path="/contributor/*" element={<Navigate to="/contributor/login" replace />} />
       </Routes>
+      </Suspense>
     </div>
   );
 }
