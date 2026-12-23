@@ -1,10 +1,14 @@
-import { Component, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Component, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import Editor from '@monaco-editor/react';
-import { Check, Lightbulb, Play, RotateCcw } from 'lucide-react';
+import { Lightbulb, Play, RotateCcw } from 'lucide-react';
 import { useTheme } from '../theme/ThemeProvider';
 import { loadBabel, runCode } from '../lib/runCode';
 import { setDone, useDone } from '../lib/progress';
+import { collapse, spring } from '../lib/motion';
 import { cn } from '../lib/cn';
+import { Burst } from './Burst';
+import { DrawnCheck } from './QuestionCard';
 import { Button } from './ui/Button';
 
 interface CodeCompilerProps {
@@ -27,6 +31,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
   const [file, setFile] = useState<FileName>('yours');
   const [solutionOpen, setSolutionOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
   const [running, setRunning] = useState(false);
   const [lines, setLines] = useState<{ text: string; error?: boolean }[] | null>(null);
   const [result, setResult] = useState<{ run: number; Component: ComponentType } | null>(null);
@@ -88,18 +93,25 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
             variant="secondary"
             size="sm"
             aria-pressed={done}
-            onClick={() => setDone(questionId, !done)}
-            leftIcon={<Check size={14} className={cn(done && 'text-success')} />}
+            onClick={() => { setDone(questionId, !done); setCelebrate(!done); }}
+            className="relative"
+            leftIcon={done ? <span className="text-success"><DrawnCheck size={14} /></span> : undefined}
           >
             {done ? 'Solved' : 'Mark solved'}
+            {done && celebrate && <Burst />}
           </Button>
           <Button size="sm" onClick={run} loading={running} leftIcon={<Play size={14} />}>Run</Button>
         </div>
       </div>
 
-      {showHint && (
-        <p className="border-b border-border bg-warning/8 px-4 py-3 text-sm leading-relaxed">{hint}</p>
-      )}
+      <AnimatePresence initial={false}>
+        {showHint && (
+          <motion.div variants={collapse} initial="hidden" animate="show" exit="hidden" className="shrink-0 overflow-hidden">
+            <p className="border-b border-border bg-warning/8 px-4 py-3 text-sm leading-relaxed">{hint}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <div aria-hidden className={cn('h-0.5 shrink-0', running && 'sweep')} />
 
       <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="h-[26rem] min-w-0 lg:h-auto lg:min-h-0">
@@ -140,7 +152,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
             <Pane title="Preview" className="min-h-56 flex-[3]">
               {result ? (
                 <PreviewBoundary key={result.run}>
-                  <div className="preview-surface"><result.Component /></div>
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}><div className="preview-surface"><result.Component /></div></motion.div>
                 </PreviewBoundary>
               ) : (
                 <PaneHint>Run your code to see the component here.</PaneHint>
@@ -150,7 +162,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
           <Pane title="Console" className={cn('min-h-40', preview ? 'flex-[2] border-t border-border' : 'flex-1')}>
             {lines?.length ? (
               <pre className="whitespace-pre-wrap break-words px-4 py-3 font-mono text-[13px] leading-relaxed">
-                {lines.map((l, i) => <div key={i} className={cn(l.error && 'text-danger')}>{l.text}</div>)}
+                {lines.map((l, i) => <div key={i} style={{ '--i': i } as CSSProperties} className={cn('rise', l.error && 'text-danger')}>{l.text}</div>)}
               </pre>
             ) : (
               <PaneHint>{lines && !running ? 'Finished. Nothing was logged.' : 'console.log output appears here.'}</PaneHint>
@@ -168,10 +180,11 @@ const FileTab = ({ active, onClick, children }: { active: boolean; onClick: () =
     aria-pressed={active}
     onClick={onClick}
     className={cn(
-      'h-8 rounded-lg px-3 text-[13px] font-medium transition-colors',
-      active ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:text-fg'
+      'relative isolate h-8 rounded-lg px-3 text-[13px] font-medium transition-colors',
+      active ? 'text-fg' : 'text-fg-muted hover:text-fg'
     )}
   >
+    {active && <motion.span layoutId="editor-tab" transition={spring} className="absolute inset-0 -z-10 rounded-lg bg-surface-3" />}
     {children}
   </button>
 );

@@ -1,12 +1,14 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, List } from 'lucide-react';
 import { fetchQuestionsFor } from '../lib/publicQuestions';
 import { useAsync } from '../lib/useAsync';
 import { useDone } from '../lib/progress';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useTrackName } from '../lib/useTrackName';
-import { FORMATS } from '../lib/tracks';
+import { FORMATS, formatIcon } from '../lib/tracks';
+import { EASE_OUT } from '../lib/motion';
 import type { AdminQuestion } from '../admin/types';
 import { PageShell } from './PageShell';
 import { PageNav } from './PageNav';
@@ -36,6 +38,9 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
   const { data, loading, error } = useAsync(`${platform}|${kind}`, () => fetchQuestionsFor(platform, kind));
   const questions = useMemo(() => data ?? [], [data]);
 
+  const [direction, setDirection] = useState(1);
+  const sidebar = useRef<HTMLElement>(null);
+
   const selectedIndex = questions.findIndex((q) => q.id === params.get('q'));
   const selected = questions[selectedIndex];
   const titleOf = (q: AdminQuestion) => q.title || q.questions;
@@ -43,8 +48,21 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
   usePageTitle(selected ? titleOf(selected) : `${trackName} ${format.name.toLowerCase()}`);
 
   // Moving between questions replaces the entry, so Back always returns to the list.
-  const open = (q: AdminQuestion) => setParams({ q: q.id }, { replace: !!selected });
-  const step = (by: number) => open(questions[(selectedIndex + by + questions.length) % questions.length]);
+  const open = (q: AdminQuestion, towards = questions.indexOf(q) >= selectedIndex ? 1 : -1) => {
+    setDirection(towards);
+    setParams({ q: q.id }, { replace: !!selected });
+  };
+  const step = (by: number) => open(questions[(selectedIndex + by + questions.length) % questions.length], by);
+
+  // Keep the current question in view when moving with the arrows.
+  useEffect(() => {
+    const list = sidebar.current;
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !row) return;
+    const above = row.offsetTop < list.scrollTop;
+    const below = row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight;
+    if (above || below) list.scrollTo({ top: row.offsetTop - list.clientHeight / 2, behavior: 'smooth' });
+  }, [selectedIndex]);
 
   const visible = questions
     .map((q, i) => ({ q, number: i + 1 }))
@@ -63,13 +81,22 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
         }
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold sm:text-2xl">{titleOf(selected)}</h1>
+          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+          <motion.div
+            key={selected.id}
+            className="min-w-0"
+            initial={{ opacity: 0, y: direction * 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE_OUT }}
+          >
+            <h1 className="text-xl font-bold sm:text-3xl">{titleOf(selected)}</h1>
             <p className="mt-1 flex items-center gap-3 text-xs text-fg-subtle">
               <span className="tabular-nums">Question {selectedIndex + 1} of {questions.length}</span>
               <DifficultyLabel value={selected.difficulty} />
             </p>
-          </div>
+          </motion.div>
+          </AnimatePresence>
           <div className="flex shrink-0 items-center gap-2">
             <Button variant="secondary" size="icon" className="lg:hidden" aria-label="All questions" onClick={() => setParams({})}>
               <List size={16} />
@@ -85,8 +112,9 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
 
         <div className="grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
           <aside
+            ref={sidebar}
             aria-label="Questions"
-            className="hidden divide-y divide-border overflow-y-auto rounded-2xl border border-border bg-surface lg:block"
+            className="relative hidden divide-y divide-border overflow-y-auto rounded-2xl border border-border bg-surface lg:block"
           >
             {questions.map((q, i) => (
               <QuestionCard
@@ -100,9 +128,15 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
               />
             ))}
           </aside>
-          <div key={selected.id} className="flex min-w-0 flex-col lg:min-h-0">
+          <motion.div
+            key={selected.id}
+            initial={{ opacity: 0, x: direction * 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.38, ease: EASE_OUT }}
+            className="flex min-w-0 flex-col lg:min-h-0"
+          >
             {children(selected, () => step(1))}
-          </div>
+          </motion.div>
         </div>
       </PageShell>
     );
@@ -110,7 +144,7 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
 
   return (
     <PageShell nav={<PageNav crumbs={[...crumbs, { label: format.name }]} />}>
-      <TrackHeader title={`${trackName} ${format.name.toLowerCase()}`} description={format.desc} />
+      <TrackHeader title={`${trackName} ${format.name.toLowerCase()}`} description={format.desc} icon={formatIcon(kind)} iconName={`format-${kind}`} />
 
       {error ? (
         <LoadError message={error} />
@@ -127,15 +161,16 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
             <ProgressSummary ids={questions.map((q) => q.id)} verb="solved" />
           </div>
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-            {visible.map(({ q, number }) => (
+            {visible.map(({ q, number }, i) => (
+              <div key={q.id} className="rise" style={{ '--i': i } as CSSProperties}>
               <QuestionCard
-                key={q.id}
                 number={number}
                 title={titleOf(q)}
                 difficulty={q.difficulty}
                 done={done.has(q.id)}
                 onClick={() => open(q)}
               />
+              </div>
             ))}
           </div>
         </>

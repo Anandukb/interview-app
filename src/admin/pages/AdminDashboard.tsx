@@ -1,13 +1,22 @@
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Layers, ListChecks, HelpCircle, TrendingUp, Users, UserCheck, Inbox,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { fetchProfiles } from '../../store/slices/profilesSlice';
+import { cn } from '../../lib/cn';
+import { EASE_OUT } from '../../lib/motion';
+import { detectQuestionKind } from '../../lib/questionKind';
+import { FORMATS } from '../../lib/tracks';
+import { CountUp } from '../../components/CountUp';
 import { Badge } from '../../components/ui/Badge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TableWrap, Table, Th, Td, TableRow } from '../../components/ui/Table';
+
+/** Bar colours, in FORMATS order. */
+const BAR = ['bg-brand', 'bg-brand-2', 'bg-fg-subtle'];
 
 const STATUS_TONE = { pending: 'warning', approved: 'success', rejected: 'danger' } as const;
 const TABLE_LABEL = { Quesitons: 'Question', Platforms: 'Platform', 'Questions Types': 'Question Type' } as const;
@@ -67,6 +76,18 @@ const AdminDashboard = () => {
     },
   ];
 
+  const kindById = new Map(questionTypes.map((t) => [t.id, detectQuestionKind(t.name)]));
+  const bank = platforms
+    .map((p) => {
+      const own = questions.filter((q) => q.platformId === p.id);
+      return {
+        id: p.id, key: p.key, name: p.name, total: own.length,
+        counts: FORMATS.map((f) => own.filter((q) => kindById.get(q.questionTypeId) === f.kind).length),
+      };
+    })
+    .filter((row) => row.total > 0)
+    .sort((a, b) => b.total - a.total);
+
   const recentChanges = [...pendingChanges]
     .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
     .slice(0, 6);
@@ -85,99 +106,66 @@ const AdminDashboard = () => {
       />
 
       {/* Stat cards */}
-      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-3">
-        {stats.map((stat) => {
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {stats.map((stat, i) => {
           const Icon = stat.icon;
           return (
             <button
               key={stat.label}
               onClick={() => navigate(stat.to)}
-              className="group bg-surface p-4 text-left transition-colors hover:bg-surface-2 sm:p-5"
+              style={{ '--i': i * 2 } as CSSProperties}
+              className="rise group rounded-2xl border border-border bg-surface p-4 text-left transition-[border-color,translate] duration-300 ease-out-quint hover:-translate-y-1 hover:border-brand sm:p-5"
             >
               <div className="flex items-center justify-between gap-3 text-fg-muted">
                 <span className="text-sm font-medium">{stat.label}</span>
                 <Icon size={16} className="text-fg-subtle group-hover:text-brand" />
               </div>
-              <div className="mt-2 text-3xl font-bold tabular-nums">{stat.value}</div>
+              <div className="mt-3 text-4xl font-extrabold tracking-[-0.03em]"><CountUp value={stat.value} /></div>
               <div className="mt-1 text-xs text-fg-subtle">{stat.desc}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold">Platforms</h2>
-            <button
-              onClick={() => navigate('/admin/platforms')}
-              className="text-xs font-semibold text-brand hover:underline"
-            >
-              View all
-            </button>
+      <section aria-labelledby="bank" className="mb-8 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="bank" className="text-lg font-bold">Questions by platform</h2>
+          <ul className="flex flex-wrap gap-4 text-sm text-fg-muted">
+            {FORMATS.map((f, i) => (
+              <li key={f.kind} className="flex items-center gap-2">
+                <span className={cn('h-2.5 w-2.5 rounded-sm', BAR[i])} />{f.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {bank.length === 0 ? (
+          <p className="py-6 text-sm text-fg-subtle">No questions yet.</p>
+        ) : (
+          <div className="space-y-1">
+            {bank.map((row, i) => (
+              <button
+                key={row.id}
+                onClick={() => navigate(`/admin/questions?platform=${encodeURIComponent(row.key)}`)}
+                aria-label={`${row.name}: ${FORMATS.map((f, k) => `${row.counts[k]} ${f.name.toLowerCase()}`).join(', ')}`}
+                className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-4 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-3"
+              >
+                <span className="w-24 shrink-0 truncate text-sm font-medium">{row.name}</span>
+                <span className="flex h-6 min-w-0 flex-1">
+                  <motion.span
+                    className="flex h-full gap-0.5 overflow-hidden rounded-md"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(row.total / bank[0].total) * 100}%` }}
+                    transition={{ duration: 0.8, delay: 0.1 + i * 0.05, ease: EASE_OUT }}
+                  >
+                    {row.counts.map((n, k) => n > 0 && <span key={k} className={BAR[k]} style={{ flexGrow: n }} />)}
+                  </motion.span>
+                </span>
+                <span className="w-9 shrink-0 text-right text-sm tabular-nums text-fg-muted">{row.total}</span>
+              </button>
+            ))}
           </div>
-          <TableWrap>
-            <Table>
-              <thead>
-                <tr><Th>Name</Th><Th>Key</Th></tr>
-              </thead>
-              <tbody>
-                {platforms.slice(0, 5).map((p) => (
-                  <TableRow key={p.id}>
-                    <Td>
-                      <span className="inline-flex items-center gap-2">
-                        {p.color && (
-                          <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
-                        )}
-                        <span className="font-medium">{p.name}</span>
-                      </span>
-                    </Td>
-                    <Td><Badge tone="brand"><code className="font-mono">{p.key}</code></Badge></Td>
-                  </TableRow>
-                ))}
-                {platforms.length === 0 && (
-                  <TableRow>
-                    <Td colSpan={2} className="text-center py-8 text-fg-subtle">No platforms yet</Td>
-                  </TableRow>
-                )}
-              </tbody>
-            </Table>
-          </TableWrap>
-        </section>
-
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold">Question Types</h2>
-            <button
-              onClick={() => navigate('/admin/question-types')}
-              className="text-xs font-semibold text-brand hover:underline"
-            >
-              View all
-            </button>
-          </div>
-          <TableWrap>
-            <Table>
-              <thead>
-                <tr><Th>Name</Th><Th>ID</Th></tr>
-              </thead>
-              <tbody>
-                {questionTypes.slice(0, 5).map((qt) => (
-                  <TableRow key={qt.id}>
-                    <Td className="font-medium">{qt.name}</Td>
-                    <Td><Badge tone="success"><code className="font-mono">#{qt.id}</code></Badge></Td>
-                  </TableRow>
-                ))}
-                {questionTypes.length === 0 && (
-                  <TableRow>
-                    <Td colSpan={2} className="text-center py-8 text-fg-subtle">No types yet</Td>
-                  </TableRow>
-                )}
-              </tbody>
-            </Table>
-          </TableWrap>
-        </section>
-      </div>
+        )}
+      </section>
 
       <section>
         <div className="flex items-center justify-between mb-3">

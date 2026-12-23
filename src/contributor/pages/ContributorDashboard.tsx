@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Inbox, Clock3, CheckCircle2, XCircle, ArrowRight, HelpCircle, Layers, ListChecks } from 'lucide-react';
 import { useAppSelector } from '../../store/hooks';
+import { CountUp } from '../../components/CountUp';
 import { Badge } from '../../components/ui/Badge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { TableWrap, Table, Th, Td, TableRow } from '../../components/ui/Table';
@@ -45,16 +47,16 @@ const ContributorDashboard = () => {
         description="Everything you submit here is reviewed by a superadmin before it goes live."
       />
 
-      <div className="mb-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
-        {stats.map((stat) => {
+      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((stat, i) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="bg-surface p-4 sm:p-5">
+            <div key={stat.label} style={{ '--i': i * 2 } as CSSProperties} className="rise rounded-2xl border border-border bg-surface p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3 text-fg-muted">
                 <span className="text-sm font-medium">{stat.label}</span>
                 <Icon size={16} className="text-fg-subtle" />
               </div>
-              <div className="mt-2 text-3xl font-bold tabular-nums">{stat.value}</div>
+              <div className="mt-3 text-4xl font-extrabold tracking-[-0.03em]"><CountUp value={stat.value} /></div>
             </div>
           );
         })}
@@ -69,13 +71,13 @@ const ContributorDashboard = () => {
               <button
                 key={a.to}
                 onClick={() => navigate(a.to)}
-                className="group flex items-center gap-3 bg-surface border border-border rounded-xl p-4 hover:border-border-strong hover:shadow-md transition-all text-left"
+                className="group flex items-center gap-3 bg-surface border border-border rounded-2xl p-4 text-left transition-[border-color,translate] duration-300 ease-out-quint hover:-translate-y-1 hover:border-brand"
               >
                 <span className="h-10 w-10 grid place-items-center rounded-lg bg-brand/12 text-brand shrink-0">
                   <Icon size={18} />
                 </span>
                 <span className="flex-1 text-sm font-semibold">{a.label}</span>
-                <ArrowRight size={14} className="text-fg-subtle group-hover:text-brand group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight size={14} className="text-fg-subtle group-hover:text-brand transition-[translate,color] group-hover:translate-x-1" />
               </button>
             );
           })}
@@ -89,7 +91,7 @@ const ContributorDashboard = () => {
             onClick={() => navigate('/contributor/pending-changes')}
             className="text-xs font-semibold text-brand hover:underline"
           >
-            View all →
+            View all
           </button>
         </div>
         <TableWrap>

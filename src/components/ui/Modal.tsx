@@ -46,7 +46,7 @@ export const Modal = ({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6 bg-black/60"
+          className="fixed inset-0 z-[1000] flex items-center justify-center p-3 sm:p-6 bg-black/55 backdrop-blur-[3px]"
           onClick={onClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -63,9 +63,9 @@ export const Modal = ({
               'overflow-hidden'
             )}
             onClick={(e) => e.stopPropagation()}
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={{ opacity: 0, y: 36, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            exit={{ opacity: 0, y: 14, scale: 0.98, transition: { duration: 0.15 } }}
             transition={{ type: 'spring', damping: 30, stiffness: 400, mass: 0.6 }}
           >
             {/* Header */}

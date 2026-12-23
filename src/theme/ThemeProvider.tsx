@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -21,41 +21,25 @@ const readStoredMode = (): ThemeMode => {
   return 'system';
 };
 
-const systemPrefersDark = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia &&
-  window.matchMedia('(prefers-color-scheme: dark)').matches;
+const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-const resolve = (mode: ThemeMode): 'light' | 'dark' =>
-  mode === 'system' ? (systemPrefersDark() ? 'dark' : 'light') : mode;
+const watchSystem = (onChange: () => void) => {
+  const query = window.matchMedia(DARK_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [mode, setModeState] = useState<ThemeMode>(() => readStoredMode());
-  const [resolvedMode, setResolvedMode] = useState<'light' | 'dark'>(() => resolve(readStoredMode()));
+  const [mode, setModeState] = useState<ThemeMode>(readStoredMode);
+  const systemDark = useSyncExternalStore(watchSystem, () => window.matchMedia(DARK_QUERY).matches);
+  const resolvedMode = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
 
-  // Apply class to <html>
-  useEffect(() => {
+  // Before paint, so the page never flashes the other theme.
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    const next = resolve(mode);
-    setResolvedMode(next);
-    if (next === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    root.style.colorScheme = next;
-  }, [mode]);
-
-  // Watch system changes when in 'system' mode
-  useEffect(() => {
-    if (mode !== 'system') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = () => {
-      const next = mq.matches ? 'dark' : 'light';
-      setResolvedMode(next);
-      document.documentElement.classList.toggle('dark', next === 'dark');
-      document.documentElement.style.colorScheme = next;
-    };
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, [mode]);
+    root.classList.toggle('dark', resolvedMode === 'dark');
+    root.style.colorScheme = resolvedMode;
+  }, [resolvedMode]);
 
   const setMode = (m: ThemeMode) => {
     setModeState(m);

@@ -1,13 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { fetchQuestionIndex } from '../lib/publicQuestions';
 import { useAsync } from '../lib/useAsync';
 import { usePageTitle } from '../lib/usePageTitle';
 import { usePlatforms } from '../lib/useTrackName';
-import { FORMATS } from '../lib/tracks';
+import { cn } from '../lib/cn';
+import { FORMATS, trackIcon } from '../lib/tracks';
 import { PageShell } from '../components/PageShell';
 import { PageNav } from '../components/PageNav';
-import { TrackHeader, ProgressSummary, LoadError, ListSkeleton } from '../components/TrackHeader';
+import { TrackHeader, LoadError, ListSkeleton } from '../components/TrackHeader';
+import { FormatPanel } from '../components/FormatPanel';
 import { EmptyState } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
 
@@ -39,8 +40,8 @@ const QuestionTypesPage = () => {
   }
 
   return (
-    <PageShell nav={<PageNav crumbs={[{ label: name }]} />}>
-      <TrackHeader title={name} description="Pick a format. Your progress is saved in this browser." />
+    <PageShell nav={<PageNav crumbs={[{ label: name }]} />} className="max-w-6xl">
+      <TrackHeader title={name} description="Pick a format. Your progress is saved in this browser." icon={trackIcon(key)} iconName={`track-${key}`} />
 
       {error ? (
         <LoadError message={error} />
@@ -51,20 +52,9 @@ const QuestionTypesPage = () => {
           <EmptyState title="No questions yet" description={`Nothing has been published for ${name}.`} />
         </div>
       ) : (
-        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-          {formats.map((f) => (
-            <Link
-              key={f.kind}
-              to={`/${key}/${f.path}`}
-              className="group flex flex-col gap-4 px-5 py-6 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold group-hover:text-brand">{f.name}</h2>
-                <p className="mt-1 max-w-[52ch] text-sm text-fg-muted">{f.desc}</p>
-              </div>
-              <ProgressSummary ids={f.ids} verb={f.kind === 'theory' ? 'learned' : 'solved'} />
-              <ArrowRight size={18} className="hidden shrink-0 text-fg-subtle group-hover:text-brand sm:block" />
-            </Link>
+        <div className={cn('grid gap-4', formats.length === 1 ? 'max-w-md' : 'sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]')}>
+          {formats.map((f, i) => (
+            <FormatPanel key={f.kind} format={f} to={`/${key}/${f.path}`} ids={f.ids} index={i} />
           ))}
         </div>
       )}

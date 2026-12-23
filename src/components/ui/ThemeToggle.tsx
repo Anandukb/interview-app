@@ -1,7 +1,9 @@
+import { flushSync } from 'react-dom';
 import { Moon, Sun, Monitor } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme, type ThemeMode } from '../../theme/ThemeProvider';
 import { spring } from '../../lib/motion';
+import { transitionTheme } from '../../lib/viewTransition';
 import { cn } from '../../lib/cn';
 
 const ITEMS: { value: ThemeMode; label: string; icon: React.ReactNode }[] = [
@@ -18,11 +20,12 @@ interface Props {
 
 export const ThemeToggle = ({ compact }: Props) => {
   const { mode, setMode } = useTheme();
+  const change = (next: ThemeMode, from: Element) => transitionTheme(() => flushSync(() => setMode(next)), from);
 
   if (compact) {
     return (
       <motion.button
-        onClick={() => setMode(NEXT[mode])}
+        onClick={(e) => change(NEXT[mode], e.currentTarget)}
         aria-label={`Theme: ${mode}. Switch to ${NEXT[mode]}.`}
         title={`Theme: ${mode}`}
         className="relative h-9 w-9 inline-flex items-center justify-center rounded-xl
@@ -32,10 +35,10 @@ export const ThemeToggle = ({ compact }: Props) => {
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={mode}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.1 }}
+            initial={{ opacity: 0, rotate: -60, scale: 0.6 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 60, scale: 0.6 }}
+            transition={{ duration: 0.16 }}
             className="absolute inset-0 grid place-items-center"
           >
             {ITEMS.find((i) => i.value === mode)?.icon}
@@ -58,7 +61,7 @@ export const ThemeToggle = ({ compact }: Props) => {
             key={item.value}
             role="radio"
             aria-checked={active}
-            onClick={() => setMode(item.value)}
+            onClick={(e) => change(item.value, e.currentTarget)}
             className={cn(
               'relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
               active ? 'text-fg' : 'text-fg-muted hover:text-fg'

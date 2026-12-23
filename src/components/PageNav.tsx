@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { shared } from '../lib/viewTransition';
+import { TransitionLink } from './TransitionLink';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { Logo, LogoMark } from './Logo';
 
@@ -16,10 +17,10 @@ interface PageNavProps {
 }
 
 export const PageNav = ({ crumbs = [], actions }: PageNavProps) => (
-  <header className="glass sticky top-0 z-40 border-b border-border">
+  <header className="glass sticky top-0 z-40 border-b border-border" style={shared('site-nav')}>
     <div className="mx-auto flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <Link to="/" aria-label="IntHack home" className="shrink-0">
+        <TransitionLink to="/" aria-label="IntHack home" className="shrink-0">
           {crumbs.length === 0 ? (
             <Logo height={36} />
           ) : (
@@ -28,7 +29,7 @@ export const PageNav = ({ crumbs = [], actions }: PageNavProps) => (
               <Logo height={36} className="hidden sm:block" />
             </>
           )}
-        </Link>
+        </TransitionLink>
 
         {crumbs.length > 0 && (
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
@@ -36,9 +37,9 @@ export const PageNav = ({ crumbs = [], actions }: PageNavProps) => (
               <Fragment key={c.label}>
                 <span aria-hidden className="text-border-strong">/</span>
                 {c.to ? (
-                  <Link to={c.to} className="shrink-0 text-fg-muted transition-colors hover:text-fg hover:underline underline-offset-4">
+                  <TransitionLink to={c.to} className="shrink-0 text-fg-muted transition-colors hover:text-fg hover:underline underline-offset-4">
                     {c.label}
-                  </Link>
+                  </TransitionLink>
                 ) : (
                   <span aria-current="page" className="truncate font-semibold">{c.label}</span>
                 )}
@@ -53,5 +54,6 @@ export const PageNav = ({ crumbs = [], actions }: PageNavProps) => (
         <ThemeToggle compact />
       </div>
     </div>
+    <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-0.5 bg-brand" />
   </header>
 );

@@ -1,14 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAppDispatch } from '../../store/hooks';
 import { initAdminAuth } from '../../store/slices/adminAuthSlice';
+import { AuthShell, FormError, PasswordInput } from '../../components/AuthShell';
+import { TransitionLink } from '../../components/TransitionLink';
 import { Button } from '../../components/ui/Button';
 import { Input, Field } from '../../components/ui/Input';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
-import { Logo } from '../../components/Logo';
 
 const ContributorSignup = () => {
   const dispatch = useAppDispatch();
@@ -17,7 +15,6 @@ const ContributorSignup = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [awaitingEmailConfirm, setAwaitingEmailConfirm] = useState(false);
@@ -52,113 +49,49 @@ const ContributorSignup = () => {
     setAwaitingEmailConfirm(true);
   };
 
+  if (awaitingEmailConfirm) {
+    return (
+      <AuthShell title="Check your email" description={`We sent a confirmation link to ${email}.`}>
+        <p className="text-sm text-fg-muted">
+          Once you have confirmed your address, a superadmin still needs to approve your account.
+        </p>
+        <TransitionLink to="/contributor/login" className="mt-6 inline-block text-sm font-semibold text-brand underline-offset-4 hover:underline">
+          Back to sign in
+        </TransitionLink>
+      </AuthShell>
+    );
+  }
+
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-bg overflow-hidden px-4 py-10">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
-        className="relative w-full max-w-md"
-      >
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-          <div className="flex flex-col items-center text-center mb-8">
-            <Logo full height={88} className="mb-4" />
-            <p className="text-sm text-fg-muted">Request contributor access</p>
-          </div>
-
-          {awaitingEmailConfirm ? (
-            <div className="flex flex-col items-center text-center gap-3 py-4">
-              <CheckCircle2 size={32} className="text-success" />
-              <p className="text-sm text-fg">
-                Check <span className="font-semibold">{email}</span> to confirm your address.
-              </p>
-              <p className="text-xs text-fg-muted">
-                Once confirmed, a superadmin still needs to approve your account before you can
-                access the contributor portal.
-              </p>
-              <Link to="/contributor/login" className="text-sm font-semibold text-brand hover:underline mt-2">
-                Back to sign in
-              </Link>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <Field label="Email" required>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  autoFocus
-                  required
-                />
-              </Field>
-
-              <Field label="Password" required>
-                <div className="relative">
-                  <Input
-                    type={showPass ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete="new-password"
-                    minLength={6}
-                    required
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    aria-label={showPass ? 'Hide password' : 'Show password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
-                  >
-                    {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </Field>
-
-              <Field label="Confirm password" required>
-                <Input
-                  type={showPass ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="new-password"
-                  minLength={6}
-                  required
-                />
-              </Field>
-
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-2 text-sm text-danger bg-danger/10 border border-danger/30 rounded-lg px-3 py-2"
-                >
-                  <AlertCircle size={14} />
-                  <span>{error}</span>
-                </motion.div>
-              )}
-
-              <Button type="submit" loading={loading} className="w-full" size="lg">
-                {loading ? 'Creating account…' : 'Request Access'}
-              </Button>
-
-              <p className="text-center text-xs text-fg-subtle">
-                Already have an account?{' '}
-                <Link to="/contributor/login" className="font-semibold text-brand hover:underline">
-                  Sign in
-                </Link>
-              </p>
-            </form>
-          )}
-        </div>
-      </motion.div>
-    </div>
+    <AuthShell title="Request access" description="A superadmin approves every new contributor.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field label="Email" required>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            autoComplete="email"
+            autoFocus
+            required
+          />
+        </Field>
+        <Field label="Password" required>
+          <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" minLength={6} />
+        </Field>
+        <Field label="Confirm password" required>
+          <PasswordInput value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" minLength={6} />
+        </Field>
+        {error && <FormError>{error}</FormError>}
+        <Button type="submit" loading={loading} className="w-full" size="lg">Request access</Button>
+      </form>
+      <p className="mt-6 text-sm text-fg-muted">
+        Already have an account?{' '}
+        <TransitionLink to="/contributor/login" className="font-semibold text-brand underline-offset-4 hover:underline">
+          Sign in
+        </TransitionLink>
+      </p>
+    </AuthShell>
   );
 };
 

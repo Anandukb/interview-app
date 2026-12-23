@@ -37,7 +37,7 @@ export const Td = ({ children, className, ...rest }: TdHTMLAttributes<HTMLTableC
 export const TableRow = ({ children, className, ...rest }: HTMLAttributes<HTMLTableRowElement>) => (
   <tr
     className={cn(
-      'group transition-colors hover:bg-surface-3/60 [&:last-child>td]:border-b-0',
+      'row-in group transition-colors hover:bg-surface-3/60 [&:last-child>td]:border-b-0',
       className
     )}
     {...rest}

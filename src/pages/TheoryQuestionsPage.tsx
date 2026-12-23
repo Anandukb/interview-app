@@ -1,18 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useParams } from 'react-router-dom';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, Search } from 'lucide-react';
 import { fetchQuestionsFor } from '../lib/publicQuestions';
 import { renderFormattedAnswer, renderInlineFormatting } from '../lib/markdown';
 import { setDone, useDone } from '../lib/progress';
 import { useAsync } from '../lib/useAsync';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useTrackName } from '../lib/useTrackName';
-import { FORMATS } from '../lib/tracks';
+import { FORMATS, formatIcon } from '../lib/tracks';
+import { collapse } from '../lib/motion';
 import { cn } from '../lib/cn';
 import { PageShell } from '../components/PageShell';
 import { PageNav } from '../components/PageNav';
 import { TrackHeader, ProgressSummary, LoadError, ListSkeleton } from '../components/TrackHeader';
-import { DifficultyLabel, QuestionNumber } from '../components/QuestionCard';
+import { DifficultyLabel, DrawnCheck, QuestionNumber } from '../components/QuestionCard';
 import { DifficultyFilter, type DifficultyChoice } from '../components/ui/DifficultyFilter';
 import { SearchInput } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
@@ -60,7 +62,7 @@ const TheoryQuestionsPage = () => {
 
   return (
     <PageShell nav={<PageNav crumbs={[{ label: trackName, to: `/${platform}` }, { label: FORMAT.name }]} />}>
-      <TrackHeader title={`${trackName} theory`} description={FORMAT.desc} />
+      <TrackHeader title={`${trackName} theory`} description={FORMAT.desc} icon={formatIcon('theory')} iconName="format-theory" />
 
       {error ? (
         <LoadError message={error} />
@@ -72,7 +74,8 @@ const TheoryQuestionsPage = () => {
         </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          {/* Stays in reach while scrolling a long list */}
+          <div className="glass sticky top-14 z-20 -mx-4 mb-3 flex flex-wrap items-center gap-3 !bg-bg/90 px-4 py-3 sm:-mx-6 sm:px-6">
             <div className="min-w-56 flex-1">
               <SearchInput
                 type="search"
@@ -108,45 +111,49 @@ const TheoryQuestionsPage = () => {
             </div>
           ) : (
             <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
-              {visible.map((q) => {
+              {visible.map((q, i) => {
                 const open = openIds.has(q.id);
                 const learned = done.has(q.id);
                 return (
-                  <article key={q.id}>
+                  <article key={q.id} className="rise" style={{ '--i': i } as CSSProperties}>
                     <h2 className="font-sans tracking-normal">
                       <button
                         type="button"
                         onClick={() => setOpen(q.id, !open)}
                         aria-expanded={open}
                         aria-controls={`answer-${q.id}`}
-                        className="flex w-full items-start gap-3 px-3 py-3.5 text-left transition-colors hover:bg-surface-2 sm:px-4"
+                        className={cn('group flex w-full items-start gap-3 px-3 py-4 text-left transition-colors sm:px-5', open ? 'bg-surface-2' : 'hover:bg-surface-2')}
                       >
                         <QuestionNumber n={q.number} done={learned} />
-                        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6">
+                        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6 transition-transform duration-300 ease-out-quint group-hover:translate-x-1">
                           {renderInlineFormatting(q.text)}
                         </span>
                         <DifficultyLabel value={q.difficulty} className="hidden shrink-0 leading-6 sm:block" />
                         <ChevronDown
                           size={16}
-                          className={cn('mt-1 shrink-0 text-fg-subtle transition-transform', open && 'rotate-180')}
+                          className={cn('mt-1 shrink-0 text-fg-subtle transition-transform duration-300 ease-out-quint', open && 'rotate-180')}
                         />
                       </button>
                     </h2>
+                    <AnimatePresence initial={false}>
                     {open && (
-                      <div id={`answer-${q.id}`} className="px-4 pb-5 sm:pl-14 sm:pr-10">
+                      <motion.div id={`answer-${q.id}`} variants={collapse} initial="hidden" animate="show" exit="hidden" className="overflow-hidden">
+                      <div className="px-4 pb-6 pt-2 sm:pl-15 sm:pr-10">
                         <div className="max-w-[70ch] text-[15px]">{renderFormattedAnswer(q.answer)}</div>
                         <Button
                           variant={learned ? 'ghost' : 'secondary'}
                           size="sm"
                           className="mt-3"
                           aria-pressed={learned}
-                          leftIcon={<Check size={14} />}
+                          leftIcon={learned ? <DrawnCheck size={14} /> : undefined}
                           onClick={() => setDone(q.id, !learned)}
                         >
                           {learned ? 'Learned (undo)' : 'Mark as learned'}
                         </Button>
                       </div>
+                      </motion.div>
                     )}
+                    </AnimatePresence>
                   </article>
                 );
               })}

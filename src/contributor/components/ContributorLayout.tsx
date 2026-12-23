@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Layers, ListChecks, HelpCircle, Inbox,
@@ -11,6 +11,7 @@ import { fetchPendingChanges } from '../../store/slices/pendingChangesSlice';
 import { supabase } from '../../lib/supabase';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { Logo } from '../../components/Logo';
+import { EASE_OUT } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 
 const NAV_ITEMS = [
@@ -28,6 +29,7 @@ interface ContributorLayoutProps {
 const ContributorLayout = ({ children }: ContributorLayoutProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pendingMineCount = useAppSelector(
     (s) => s.pendingChanges.data.filter((c) => c.status === 'pending').length
@@ -68,7 +70,7 @@ const ContributorLayout = ({ children }: ContributorLayoutProps) => {
         className={cn(
           'fixed top-0 left-0 z-40 h-screen w-64 flex flex-col',
           'bg-surface border-r border-border',
-          'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'transition-transform duration-300 ease-out-quint',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
@@ -179,9 +181,10 @@ const ContributorLayout = ({ children }: ContributorLayoutProps) => {
 
         <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            key={location.pathname}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
           >
             {children}
           </motion.div>

@@ -11,6 +11,7 @@ import { fetchPendingChanges } from '../../store/slices/pendingChangesSlice';
 import { supabase } from '../../lib/supabase';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { Logo } from '../../components/Logo';
+import { EASE_OUT } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 
 interface NavItem {
@@ -96,7 +97,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
         className={cn(
           'fixed top-0 left-0 z-40 h-screen w-64 flex flex-col',
           'bg-surface border-r border-border',
-          'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'transition-transform duration-300 ease-out-quint',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
@@ -277,9 +278,10 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
         {/* Page content */}
         <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-6 sm:py-8">
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            key={location.pathname}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
           >
             {children}
           </motion.div>

@@ -1,10 +1,7 @@
 import { useMemo } from 'react';
 import Prism from 'prismjs';
 import { cn } from '../lib/cn';
-
-const ALIASES: Record<string, string> = {
-  js: 'jsx', javascript: 'jsx', ts: 'tsx', typescript: 'tsx', html: 'markup', sh: 'bash', shell: 'bash',
-};
+import { grammarFor } from '../lib/highlight';
 
 interface CodeBlockProps {
   code: string;
@@ -15,8 +12,7 @@ interface CodeBlockProps {
 
 export const CodeBlock = ({ code, language = 'jsx', className }: CodeBlockProps) => {
   const html = useMemo(() => {
-    const name = ALIASES[language.toLowerCase()] ?? language.toLowerCase();
-    const grammar = Prism.languages[name] ?? Prism.languages.jsx;
+    const { name, grammar } = grammarFor(language);
     return Prism.highlight(code, grammar, name); // Prism escapes the source
   }, [code, language]);
 

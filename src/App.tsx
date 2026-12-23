@@ -16,6 +16,7 @@ import {
   clearPendingChanges,
 } from './store/slices/pendingChangesSlice';
 
+import { PageTransitions } from './components/PageTransitions';
 import LandingPage from './pages/LandingPage';
 import QuestionTypesPage from './pages/QuestionTypesPage';
 import TheoryQuestionsPage from './pages/TheoryQuestionsPage';
@@ -89,6 +90,7 @@ function App() {
 
   return (
     <div className="app-container">
+      <PageTransitions />
       <Suspense fallback={<div className="min-h-dvh bg-bg" aria-busy="true" />}>
       <Routes>
         {/* ── Main app ── */}

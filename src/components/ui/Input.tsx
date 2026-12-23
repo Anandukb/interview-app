@@ -8,7 +8,7 @@ import {
 import { cn } from '../../lib/cn';
 
 const FIELD_BASE =
-  'w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-fg ' +
+  'w-full min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-fg ' +
   'placeholder:text-fg-subtle outline-none ' +
   'transition-[border-color,box-shadow] duration-150 ' +
   'hover:border-border-strong ' +

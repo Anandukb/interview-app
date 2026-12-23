@@ -1,3 +1,6 @@
+import { useId } from 'react';
+import { motion } from 'framer-motion';
+import { spring } from '../../lib/motion';
 import { cn } from '../../lib/cn';
 import type { Difficulty } from '../../admin/types';
 
@@ -19,10 +22,11 @@ interface Props {
 
 /** Hidden until at least one question has a rating, since it would do nothing. */
 export const DifficultyFilter = ({ value, onChange, difficulties }: Props) => {
+  const id = useId();
   if (!difficulties.some(Boolean)) return null;
 
   return (
-    <div role="group" aria-label="Difficulty" className="inline-flex h-10 rounded-lg border border-border bg-surface p-1">
+    <div role="group" aria-label="Difficulty" className="inline-flex h-11 rounded-xl border border-border bg-surface p-1">
       {CHOICES.map((c) => {
         const count = c.value === 'all' ? difficulties.length : difficulties.filter((d) => d === c.value).length;
         const active = value === c.value;
@@ -34,10 +38,11 @@ export const DifficultyFilter = ({ value, onChange, difficulties }: Props) => {
             disabled={count === 0}
             onClick={() => onChange(c.value)}
             className={cn(
-              'rounded px-2.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-              active ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:text-fg'
+              'relative isolate rounded-lg px-2.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+              active ? 'text-fg' : 'text-fg-muted hover:text-fg'
             )}
           >
+            {active && <motion.span layoutId={id} transition={spring} className="absolute inset-0 -z-10 rounded-lg bg-surface-3" />}
             {c.label} <span className="ml-0.5 font-normal tabular-nums text-fg-subtle">{count}</span>
           </button>
         );

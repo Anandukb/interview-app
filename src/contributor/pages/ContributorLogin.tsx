@@ -1,13 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { loginAdmin, clearAdminAuthError } from '../../store/slices/adminAuthSlice';
+import { AuthShell, FormError, PasswordInput } from '../../components/AuthShell';
+import { TransitionLink } from '../../components/TransitionLink';
 import { Button } from '../../components/ui/Button';
 import { Input, Field } from '../../components/ui/Input';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
-import { Logo } from '../../components/Logo';
 
 const ContributorLogin = () => {
   const dispatch = useAppDispatch();
@@ -16,7 +14,6 @@ const ContributorLogin = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) navigate('/contributor/dashboard', { replace: true });
@@ -30,83 +27,32 @@ const ContributorLogin = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-bg overflow-hidden px-4 py-10">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.2 }}
-        className="relative w-full max-w-md"
-      >
-        <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-          <div className="flex flex-col items-center text-center mb-8">
-            <Logo full height={88} className="mb-4" />
-            <p className="text-sm text-fg-muted">Contributor Portal</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <Field label="Email" required>
-              <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                autoFocus
-                required
-              />
-            </Field>
-
-            <Field label="Password" required>
-              <div className="relative">
-                <Input
-                  type={showPass ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  required
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(!showPass)}
-                  aria-label={showPass ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-fg-muted hover:text-fg hover:bg-surface-3 transition-colors"
-                >
-                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </Field>
-
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-sm text-danger bg-danger/10 border border-danger/30 rounded-lg px-3 py-2"
-              >
-                <AlertCircle size={14} />
-                <span>{error}</span>
-              </motion.div>
-            )}
-
-            <Button type="submit" loading={loading} className="w-full" size="lg">
-              {loading ? 'Signing in…' : 'Sign In'}
-            </Button>
-
-            <p className="text-center text-xs text-fg-subtle">
-              Not a contributor yet?{' '}
-              <Link to="/contributor/signup" className="font-semibold text-brand hover:underline">
-                Request access
-              </Link>
-            </p>
-          </form>
-        </div>
-      </motion.div>
-    </div>
+    <AuthShell title="Contributor sign in" description="Propose questions and follow their review.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Field label="Email" required>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            autoComplete="email"
+            autoFocus
+            required
+          />
+        </Field>
+        <Field label="Password" required>
+          <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
+        </Field>
+        {error && <FormError>{error}</FormError>}
+        <Button type="submit" loading={loading} className="w-full" size="lg">Sign in</Button>
+      </form>
+      <p className="mt-6 text-sm text-fg-muted">
+        Not a contributor yet?{' '}
+        <TransitionLink to="/contributor/signup" className="font-semibold text-brand underline-offset-4 hover:underline">
+          Request access
+        </TransitionLink>
+      </p>
+    </AuthShell>
   );
 };
 
