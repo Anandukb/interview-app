@@ -154,6 +154,9 @@
   --radius-3xl: 1.5rem;
 
   --ease-out-quint: var(--ease-out-quint);
+
+  /* Large desktop displays (1920px and up). */
+  --breakpoint-3xl: 120rem;
 }
 
 @layer base {

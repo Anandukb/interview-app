@@ -90,8 +90,8 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT }}
           >
-            <h1 className="text-xl font-bold sm:text-3xl">{titleOf(selected)}</h1>
-            <p className="mt-1 flex items-center gap-3 text-xs text-fg-subtle">
+            <h1 className="text-xl font-bold sm:text-3xl 3xl:text-4xl">{titleOf(selected)}</h1>
+            <p className="mt-1 flex items-center gap-3 text-xs text-fg-subtle 3xl:text-base">
               <span className="tabular-nums">Question {selectedIndex + 1} of {questions.length}</span>
               <DifficultyLabel value={selected.difficulty} />
             </p>
@@ -110,7 +110,7 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
           </div>
         </div>
 
-        <div className="grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="grid flex-1 gap-4 lg:min-h-0 lg:grid-cols-[17rem_minmax(0,1fr)] 3xl:grid-cols-[24rem_minmax(0,1fr)] 3xl:gap-6">
           <aside
             ref={sidebar}
             aria-label="Questions"
@@ -143,8 +143,14 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
   }
 
   return (
-    <PageShell nav={<PageNav crumbs={[...crumbs, { label: format.name }]} />}>
-      <TrackHeader title={`${trackName} ${format.name.toLowerCase()}`} description={format.desc} icon={formatIcon(kind)} iconName={`format-${kind}`} />
+    <PageShell
+      nav={<PageNav crumbs={[...crumbs, { label: format.name }]} />}
+      hero={
+        <TrackHeader title={trackName} accent={format.name.toLowerCase()} description={format.desc} icon={formatIcon(kind)} iconName={`format-${kind}`}>
+          {questions.length > 0 && <ProgressSummary ids={questions.map((q) => q.id)} verb="solved" />}
+        </TrackHeader>
+      }
+    >
 
       {error ? (
         <LoadError message={error} />
@@ -156,9 +162,8 @@ export const PracticeLayout = ({ kind, children }: PracticeLayoutProps) => {
         </div>
       ) : (
         <>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="mb-4">
             <DifficultyFilter value={difficulty} onChange={setDifficulty} difficulties={questions.map((q) => q.difficulty)} />
-            <ProgressSummary ids={questions.map((q) => q.id)} verb="solved" />
           </div>
           <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
             {visible.map(({ q, number }, i) => (

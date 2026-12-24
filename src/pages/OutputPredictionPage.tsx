@@ -7,8 +7,8 @@ const OutputPredictionPage = () => {
   return (
     <PracticeLayout kind="output-prediction">
       {(question, goNext) => (
-        <div className="lg:min-h-0 lg:overflow-y-auto">
-          <OutputChallenge question={question} language={platform} onNext={goNext} />
+        <div className="lg:min-h-0 lg:overflow-y-auto lg:*:min-h-[65dvh]">
+          <OutputChallenge question={question} language={platform} onNext={goNext} featured />
         </div>
       )}
     </PracticeLayout>

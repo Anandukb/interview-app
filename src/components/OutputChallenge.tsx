@@ -60,16 +60,16 @@ export const OutputChallenge = ({ question, language, onNext, featured }: Output
   return (
     <div className={cn('grid gap-4', featured ? 'lg:grid-cols-2' : 'items-start xl:grid-cols-2')}>
       {featured ? (
-        <div className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface lg:min-h-72">
-          <CodeBlock code={question.code} language={language} className="grid flex-1 content-center !p-6 !text-base sm:!p-10 sm:!text-lg" />
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface lg:min-h-72 3xl:min-h-[28rem]">
+          <CodeBlock code={question.code} language={language} className="grid flex-1 content-center !p-6 !text-base sm:!p-10 sm:!text-lg 3xl:!p-14 3xl:!text-2xl" />
           {/* Answering runs the snippet */}
           <AnimatePresence initial={false}>
             {checked && (
               <motion.div variants={collapse} initial="hidden" animate="show" exit="hidden" className="overflow-hidden">
-                <div className="border-t border-border bg-surface-3 px-6 py-4 font-mono text-[15px] sm:px-10">
+                <div className="border-t border-border bg-surface-3 px-6 py-4 font-mono text-[15px] sm:px-10 3xl:px-14 3xl:text-xl">
                   <h3 className="mb-1 font-sans text-xs font-medium tracking-normal text-fg-muted">Console</h3>
-                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.35 }} className="break-words">
-                    {expected.join(' ')}
+                  <motion.p initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ ...spring, delay: 0.35 }} className="whitespace-pre-line break-words">
+                    {expected.join('\n')}
                   </motion.p>
                 </div>
               </motion.div>
@@ -80,9 +80,9 @@ export const OutputChallenge = ({ question, language, onNext, featured }: Output
         <CodeBlock code={question.code} language={language} className="rounded-2xl border border-border bg-surface" />
       )}
 
-      <div className={cn('min-w-0 space-y-5', featured && 'flex flex-col justify-center rounded-3xl border border-border bg-surface p-6 sm:p-8')}>
+      <div className={cn('min-w-0 space-y-5', featured && 'flex flex-col justify-center rounded-3xl border border-border bg-surface p-6 sm:p-8 3xl:p-12')}>
         <div>
-          <h2 className={cn('mb-3 font-semibold', featured ? 'text-lg' : 'text-sm')}>
+          <h2 className={cn('mb-3 font-semibold', featured ? 'text-lg 3xl:text-2xl' : 'text-sm')}>
             {ordered ? 'Pick the lines in the order they are logged' : 'What does this output?'}
           </h2>
           <div className={featured ? 'grid gap-2.5 sm:grid-cols-2' : 'flex flex-wrap gap-2'}>
@@ -94,7 +94,7 @@ export const OutputChallenge = ({ question, language, onNext, featured }: Output
                 onClick={() => pick(option)}
                 className={cn(
                   'relative max-w-full break-words border text-left font-mono',
-                  featured ? 'min-h-14 rounded-xl px-4 py-3 text-[15px]' : 'min-h-10 rounded-lg px-3 py-2 text-[13px]',
+                  featured ? 'min-h-14 rounded-xl px-4 py-3 text-[15px] 3xl:min-h-20 3xl:px-6 3xl:text-xl' : 'min-h-10 rounded-lg px-3 py-2 text-[13px]',
                   'transition-[color,background-color,border-color,scale,translate] duration-200',
                   'enabled:hover:-translate-y-0.5 enabled:active:scale-95 disabled:cursor-default',
                   optionTone(option),
@@ -164,7 +164,7 @@ export const OutputChallenge = ({ question, language, onNext, featured }: Output
             )}
 
             {question.answer && (
-              <div className="mt-1 max-w-[70ch] text-sm">{renderFormattedAnswer(question.answer)}</div>
+              <div className="mt-1 max-w-[70ch] text-sm 3xl:text-lg">{renderFormattedAnswer(question.answer)}</div>
             )}
 
             <div className="mt-4 flex flex-wrap gap-2">

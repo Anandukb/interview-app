@@ -112,16 +112,16 @@ export const FormatPanel = ({ format, to, ids, index }: FormatPanelProps) => {
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setRun((n) => n + 1); }}
         className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface transition-[border-color,translate,scale] duration-300 ease-out-quint hover:-translate-y-1.5 hover:border-brand active:scale-[0.98]"
       >
-        <div key={run} aria-hidden className="grid h-52 place-items-center bg-surface-3 transition-colors duration-300 group-hover:bg-brand-soft">
+        <div key={run} aria-hidden className="grid h-52 place-items-center 3xl:h-72 bg-surface-3 transition-colors duration-300 group-hover:bg-brand-soft">
           {Demo && <Demo />}
         </div>
-        <div className="flex flex-1 flex-col p-6">
-          <h2 className="flex items-center gap-3 text-2xl font-bold">
+        <div className="flex flex-1 flex-col p-6 3xl:p-8">
+          <h2 className="flex items-center gap-3 text-2xl font-bold 3xl:text-3xl">
             <span className="text-brand [&>svg]:h-6 [&>svg]:w-6" style={shared(`format-${format.kind}`)}>{formatIcon(format.kind)}</span>
             {format.name}
             <ArrowRight size={20} className="ml-auto text-fg-subtle transition-[translate,color] group-hover:translate-x-1 group-hover:text-brand" />
           </h2>
-          <p className="mb-6 mt-2 text-sm text-fg-muted">{format.desc}</p>
+          <p className="mb-6 mt-2 text-sm text-fg-muted 3xl:text-lg">{format.desc}</p>
           <div className="mt-auto"><ProgressSummary ids={ids} verb={format.kind === 'theory' ? 'learned' : 'solved'} /></div>
         </div>
       </TransitionLink>

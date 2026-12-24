@@ -61,8 +61,14 @@ const TheoryQuestionsPage = () => {
   };
 
   return (
-    <PageShell nav={<PageNav crumbs={[{ label: trackName, to: `/${platform}` }, { label: FORMAT.name }]} />}>
-      <TrackHeader title={`${trackName} theory`} description={FORMAT.desc} icon={formatIcon('theory')} iconName="format-theory" />
+    <PageShell
+      nav={<PageNav crumbs={[{ label: trackName, to: `/${platform}` }, { label: FORMAT.name }]} />}
+      hero={
+        <TrackHeader title={trackName} accent="theory" description={FORMAT.desc} icon={formatIcon('theory')} iconName="format-theory">
+          {questions.length > 0 && <ProgressSummary ids={questions.map((q) => q.id)} verb="learned" />}
+        </TrackHeader>
+      }
+    >
 
       {error ? (
         <LoadError message={error} />
@@ -88,8 +94,7 @@ const TheoryQuestionsPage = () => {
             </div>
             <DifficultyFilter value={difficulty} onChange={setDifficulty} difficulties={questions.map((q) => q.difficulty)} />
           </div>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <ProgressSummary ids={questions.map((q) => q.id)} verb="learned" />
+          <div className="mb-4 flex justify-end">
             <label className="flex cursor-pointer items-center gap-2 text-sm text-fg-muted">
               <input
                 type="checkbox"
@@ -122,10 +127,10 @@ const TheoryQuestionsPage = () => {
                         onClick={() => setOpen(q.id, !open)}
                         aria-expanded={open}
                         aria-controls={`answer-${q.id}`}
-                        className={cn('group flex w-full items-start gap-3 px-3 py-4 text-left transition-colors sm:px-5', open ? 'bg-surface-2' : 'hover:bg-surface-2')}
+                        className={cn('group flex w-full items-start gap-3 px-3 py-4 text-left transition-colors sm:px-5 3xl:px-7 3xl:py-6', open ? 'bg-surface-2' : 'hover:bg-surface-2')}
                       >
                         <QuestionNumber n={q.number} done={learned} />
-                        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6 transition-transform duration-300 ease-out-quint group-hover:translate-x-1">
+                        <span className="min-w-0 flex-1 text-[15px] font-semibold leading-6 3xl:text-xl 3xl:leading-8 transition-transform duration-300 ease-out-quint group-hover:translate-x-1">
                           {renderInlineFormatting(q.text)}
                         </span>
                         <DifficultyLabel value={q.difficulty} className="hidden shrink-0 leading-6 sm:block" />
@@ -139,7 +144,7 @@ const TheoryQuestionsPage = () => {
                     {open && (
                       <motion.div id={`answer-${q.id}`} variants={collapse} initial="hidden" animate="show" exit="hidden" className="overflow-hidden">
                       <div className="px-4 pb-6 pt-2 sm:pl-15 sm:pr-10">
-                        <div className="max-w-[70ch] text-[15px]">{renderFormattedAnswer(q.answer)}</div>
+                        <div className="max-w-[70ch] text-[15px] 3xl:text-lg">{renderFormattedAnswer(q.answer)}</div>
                         <Button
                           variant={learned ? 'ghost' : 'secondary'}
                           size="sm"

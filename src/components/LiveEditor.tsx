@@ -238,8 +238,8 @@ const Session = ({ scene, onReplay }: { scene: Scene; onReplay: () => void }) =>
 
   return (
     <div ref={ref} className="dark overflow-hidden rounded-3xl border border-border-strong/50 bg-surface text-fg shadow-xl">
-      <div className="flex h-12 items-center justify-between border-b border-border pl-5 pr-2">
-        <span className="font-mono text-[13px] text-fg-muted">{scene.file}</span>
+      <div className="flex h-12 items-center justify-between border-b border-border pl-5 pr-2 3xl:h-14">
+        <span className="font-mono text-[13px] text-fg-muted 3xl:text-base">{scene.file}</span>
         <button
           type="button"
           onClick={onReplay}
@@ -250,7 +250,7 @@ const Session = ({ scene, onReplay }: { scene: Scene; onReplay: () => void }) =>
         </button>
       </div>
 
-      <pre tabIndex={0} aria-label={`Example: ${scene.file}`} className="code-block min-h-[18rem] !px-0 !text-[12px] !leading-7 sm:!text-[14px]">
+      <pre tabIndex={0} aria-label={`Example: ${scene.file}`} className="code-block min-h-[18rem] !px-0 !text-[12px] !leading-7 sm:!text-[14px] 3xl:min-h-[25rem] 3xl:!text-[18px] 3xl:!leading-9">
         <code className="block w-max min-w-full">
           {lines.map((segments, i) => (
             <span key={i} className="relative block px-5">
@@ -270,12 +270,12 @@ const Session = ({ scene, onReplay }: { scene: Scene; onReplay: () => void }) =>
       </pre>
 
       <div aria-hidden className={cn('h-0.5 bg-border', running && 'sweep')} />
-      <div className="h-48 bg-bg-deep px-5 py-4">
-        <h2 className="mb-3 text-xs font-medium tracking-normal text-fg-muted">{scene.panel}</h2>
+      <div className="h-48 bg-bg-deep px-5 py-4 3xl:h-64">
+        <h2 className="mb-3 text-xs font-medium tracking-normal text-fg-muted 3xl:text-sm">{scene.panel}</h2>
         {Preview ? (
-          <div className="h-[8.25rem]"><Preview typedLines={typedLines} done={done} /></div>
+          <div className="h-[8.25rem] 3xl:h-[12rem]"><Preview typedLines={typedLines} done={done} /></div>
         ) : (
-          <ol className="font-mono text-[13px] leading-7">
+          <ol className="font-mono text-[13px] leading-7 3xl:text-base 3xl:leading-9">
             {outputs.slice(0, printed).map((o) => (
               <li key={o.text} className={cn('rise', o.error && 'leading-6 text-danger')}>{o.text}</li>
             ))}

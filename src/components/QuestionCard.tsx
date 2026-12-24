@@ -44,13 +44,13 @@ const QuestionCard = ({ number, title, difficulty, done, selected = false, onCli
     onClick={onClick}
     aria-current={selected ? 'true' : undefined}
     className={cn(
-      'group relative isolate flex w-full items-start gap-3 px-3 py-3.5 text-left transition-colors sm:px-4',
+      'group relative isolate flex w-full items-start gap-3 px-3 py-3.5 text-left transition-colors sm:px-4 3xl:px-6 3xl:py-5',
       !selected && 'hover:bg-surface-2'
     )}
   >
     {selected && <motion.span layoutId="selected-question" transition={spring} className="absolute inset-0 -z-10 border-l-[3px] border-brand bg-brand-soft" />}
     <QuestionNumber n={number} done={done} />
-    <span className={cn('min-w-0 flex-1 text-sm leading-6 transition-transform duration-300 ease-out-quint', !selected && 'group-hover:translate-x-1', selected ? 'font-semibold' : 'font-medium')}>
+    <span className={cn('min-w-0 flex-1 text-sm leading-6 3xl:text-lg 3xl:leading-7 transition-transform duration-300 ease-out-quint', !selected && 'group-hover:translate-x-1', selected ? 'font-semibold' : 'font-medium')}>
       {renderInlineFormatting(title)}
     </span>
     <DifficultyLabel value={difficulty} className="shrink-0 leading-6" />

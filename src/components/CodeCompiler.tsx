@@ -136,7 +136,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
             options={{
               readOnly: file === 'solution',
               minimap: { enabled: false },
-              fontSize: 13,
+              fontSize: window.matchMedia('(min-width: 120rem)').matches ? 17 : 13,
               fontFamily: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
               padding: { top: 14, bottom: 14 },
               scrollBeyondLastLine: false,
@@ -161,7 +161,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
           )}
           <Pane title="Console" className={cn('min-h-40', preview ? 'flex-[2] border-t border-border' : 'flex-1')}>
             {lines?.length ? (
-              <pre className="whitespace-pre-wrap break-words px-4 py-3 font-mono text-[13px] leading-relaxed">
+              <pre className="whitespace-pre-wrap break-words px-4 py-3 font-mono text-[13px] leading-relaxed 3xl:text-base">
                 {lines.map((l, i) => <div key={i} style={{ '--i': i } as CSSProperties} className={cn('rise', l.error && 'text-danger')}>{l.text}</div>)}
               </pre>
             ) : (

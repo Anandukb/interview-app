@@ -61,7 +61,7 @@ const LandingPage = () => {
         />
       }
       hero={<Hero tracks={tracks} waiting={waiting} total={questions.length} />}
-      className="max-w-6xl !pt-20 sm:!pt-28"
+      className="!pt-20 sm:!pt-28"
     >
       <motion.section {...revealOnScroll} id="today" aria-labelledby="today-title" className="scroll-mt-24">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
@@ -119,32 +119,32 @@ const Hero = ({ tracks, waiting, total }: { tracks: TrackSummary[]; waiting: boo
   const subject = picked && track ? track.name : 'frontend';
 
   return (
-    <section className="bg-brand-soft dark:bg-bg-deep">
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-14">
+    <section className="flex items-center bg-brand-soft lg:min-h-[min(calc(100svh-3.5rem),75rem)] dark:bg-bg-deep">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:gap-14 3xl:max-w-[96rem] 3xl:gap-24">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE_OUT }} className="min-w-0">
-          <h1 className="text-[clamp(2.6rem,5.2vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+          <h1 className="text-[clamp(2.6rem,5.2vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.04em] 3xl:text-[clamp(5rem,4.6vw,6.5rem)]">
             <span className="sr-only">Get ready for your {subject} interview</span>
             <span aria-hidden>
               Get ready for your <TypedWord key={subject} text={subject} /> interview
             </span>
           </h1>
-          <p className="mt-5 max-w-[46ch] text-lg text-fg-muted">
+          <p className="mt-5 max-w-[46ch] text-lg text-fg-muted 3xl:mt-7 3xl:text-2xl">
             {total > 0 ? `${total} questions` : 'Questions'} with answers, and code you can run in your browser. Free, no account needed.
           </p>
 
-          <fieldset className="mt-8">
-            <legend className="mb-3 text-base font-semibold">What are you preparing for?</legend>
+          <fieldset className="mt-8 3xl:mt-10">
+            <legend className="mb-3 text-base font-semibold 3xl:text-xl">What are you preparing for?</legend>
             {waiting ? (
               <div className="skeleton h-24 max-w-lg rounded-xl" />
             ) : (
-              <div className="flex max-w-xl flex-wrap gap-2">
+              <div className="flex max-w-xl flex-wrap gap-2 3xl:max-w-3xl 3xl:gap-3">
                 {tracks.map((t) => {
                   const selected = t.key === track?.key;
                   return (
                     <label
                       key={t.key}
                       className={cn(
-                        'relative isolate flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-[15px] font-medium transition-[color,border-color,scale] active:scale-95',
+                        'relative isolate flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-3.5 text-[15px] font-medium transition-[color,border-color,scale] active:scale-95 3xl:h-13 3xl:px-4.5 3xl:text-lg',
                         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
                         selected ? 'border-brand text-brand-fg' : 'border-border-strong bg-surface hover:border-brand'
                       )}
@@ -160,15 +160,15 @@ const Hero = ({ tracks, waiting, total }: { tracks: TrackSummary[]; waiting: boo
             )}
           </fieldset>
 
-          <div className="mt-7 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="mt-7 flex min-h-12 flex-wrap items-center gap-x-5 gap-y-3 3xl:mt-10">
             {track ? (
               <>
-                <TransitionLink to={`/${track.key}`} className={cn(buttonClass({ size: 'lg' }), 'group')}>
+                <TransitionLink to={`/${track.key}`} className={cn(buttonClass({ size: 'lg' }), 'group 3xl:h-14 3xl:px-7 3xl:text-lg')}>
                   {track.done > 0 ? 'Continue' : 'Start'} {track.name}
                   <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </TransitionLink>
                 {track.total > 0 && (
-                  <span className="text-[15px] text-fg-muted">
+                  <span className="text-[15px] text-fg-muted 3xl:text-lg">
                     {track.done > 0 ? `${track.done} of ${track.total} finished` : `${track.total} questions`}
                   </span>
                 )}

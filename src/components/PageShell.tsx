@@ -19,7 +19,7 @@ export const PageShell = ({ children, nav, hero, className, workspace }: PageShe
     <main
       className={cn(
         'mx-auto w-full px-4 sm:px-6',
-        workspace ? 'flex flex-1 flex-col py-4 lg:min-h-0' : 'max-w-5xl pb-20 pt-8 sm:pt-12',
+        workspace ? 'flex flex-1 flex-col py-4 lg:min-h-0' : 'max-w-6xl pb-20 pt-8 sm:pt-12 3xl:max-w-[88rem]',
         className
       )}
     >

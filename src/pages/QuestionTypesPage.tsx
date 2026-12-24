@@ -7,7 +7,7 @@ import { cn } from '../lib/cn';
 import { FORMATS, trackIcon } from '../lib/tracks';
 import { PageShell } from '../components/PageShell';
 import { PageNav } from '../components/PageNav';
-import { TrackHeader, LoadError, ListSkeleton } from '../components/TrackHeader';
+import { TrackHeader, ProgressSummary, LoadError, ListSkeleton } from '../components/TrackHeader';
 import { FormatPanel } from '../components/FormatPanel';
 import { EmptyState } from '../components/ui/PageHeader';
 import { Button } from '../components/ui/Button';
@@ -40,8 +40,14 @@ const QuestionTypesPage = () => {
   }
 
   return (
-    <PageShell nav={<PageNav crumbs={[{ label: name }]} />} className="max-w-6xl">
-      <TrackHeader title={name} description="Pick a format. Your progress is saved in this browser." icon={trackIcon(key)} iconName={`track-${key}`} />
+    <PageShell
+      nav={<PageNav crumbs={[{ label: name }]} />}
+      hero={
+        <TrackHeader title={name} accent="interview" description="Pick a format. Your progress is saved in this browser." icon={trackIcon(key)} iconName={`track-${key}`}>
+          {formats.length > 0 && <ProgressSummary ids={formats.flatMap((f) => f.ids)} verb="finished" />}
+        </TrackHeader>
+      }
+    >
 
       {error ? (
         <LoadError message={error} />
