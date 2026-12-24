@@ -8,8 +8,8 @@
 /* ───────────────────────────────────────────────────────────────────────────
    DESIGN TOKENS
 
-   Taken from the logo: violet for actions, deep navy for text and dark
-   surfaces, blue as the second accent, green for "done". Flat surfaces are
+   Teal for actions, neutral graphite for text and dark surfaces,
+   blue as the second accent, green for "done". Flat surfaces are
    separated by hairlines; other colour is reserved for meaning.
    Text tokens all meet WCAG AA (4.5:1) on every surface token.
 
@@ -20,35 +20,35 @@
 :root {
   color-scheme: light;
 
-  --bg:            247 247 252;
-  --bg-deep:       239 239 248;
+  --bg:            247 248 249;
+  --bg-deep:       240 242 244;
   --surface:       255 255 255;
-  --surface-2:     251 251 254;
-  --surface-3:     240 239 249;
-  --border:        224 223 238;
-  --border-strong: 190 188 214;
+  --surface-2:     250 251 252;
+  --surface-3:     239 241 244;
+  --border:        225 228 233;
+  --border-strong: 190 196 206;
 
-  --fg:            8 13 45;
-  --fg-muted:      68 72 104;
-  --fg-subtle:     94 98 130;
+  --fg:            17 19 23;
+  --fg-muted:      71 78 90;
+  --fg-subtle:     96 104 118;
 
-  --brand:         109 20 214;
+  --brand:         15 118 110;
   --brand-2:       0 102 214;
   --brand-fg:      255 255 255;
-  --brand-soft:    243 235 255;
+  --brand-soft:    228 246 243;
 
   --success:  4 120 87;
   --warning:  161 82 7;
   --danger:   200 30 60;
   --info:     0 102 200;
 
-  --ring: 109 20 214;
+  --ring: 15 118 110;
 
   /* Syntax highlighting */
-  --code-keyword:  109 20 214;
+  --code-keyword:  29 78 216;
   --code-string:   4 120 87;
   --code-number:   180 70 10;
-  --code-function: 0 96 200;
+  --code-function: 8 105 135;
   --code-comment:  101 111 129;
   --code-tag:      190 30 80;
 
@@ -72,35 +72,35 @@
 .dark {
   color-scheme: dark;
 
-  --bg:            10 11 28;
-  --bg-deep:       6 7 20;
-  --surface:       16 18 42;
-  --surface-2:     21 23 51;
-  --surface-3:     31 33 68;
-  --border:        42 44 82;
-  --border-strong: 76 78 126;
+  --bg:            17 19 23;
+  --bg-deep:       12 14 17;
+  --surface:       26 29 35;
+  --surface-2:     32 36 43;
+  --surface-3:     42 47 56;
+  --border:        48 54 64;
+  --border-strong: 82 90 104;
 
-  --fg:            236 237 250;
-  --fg-muted:      176 179 212;
-  --fg-subtle:     146 149 186;
+  --fg:            237 239 242;
+  --fg-muted:      178 185 196;
+  --fg-subtle:     146 154 167;
 
-  --brand:         184 142 255;
+  --brand:         45 212 191;
   --brand-2:       77 170 255;
-  --brand-fg:      20 6 48;
-  --brand-soft:    42 30 84;
+  --brand-fg:      4 32 28;
+  --brand-soft:    22 52 50;
 
   --success:  74 206 153;
   --warning:  245 184 74;
   --danger:   255 132 146;
   --info:     96 180 255;
 
-  --ring: 184 142 255;
+  --ring: 45 212 191;
 
-  --code-keyword:  200 160 255;
+  --code-keyword:  130 170 255;
   --code-string:   126 217 170;
   --code-number:   247 185 115;
-  --code-function: 100 180 255;
-  --code-comment:  142 146 184;
+  --code-function: 103 212 232;
+  --code-comment:  142 150 164;
   --code-tag:      255 145 165;
 
   --shadow-sm:  0 1px 2px 0 rgb(0 0 0 / 0.4);

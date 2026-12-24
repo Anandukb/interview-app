@@ -126,7 +126,7 @@ const CodeCompiler = ({ questionId, initialCode, answerCode, hint, language, pre
                 base: 'vs-dark',
                 inherit: true,
                 rules: [],
-                colors: { 'editor.background': '#10122A' }, // --surface
+                colors: { 'editor.background': '#1A1D23' }, // --surface
               });
               // The editor has no React type definitions, so its errors would be noise.
               const off = { noSemanticValidation: true, noSyntaxValidation: true };
